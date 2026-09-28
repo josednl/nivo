@@ -1,0 +1,114 @@
+> **Status:** Target — no domain code exists yet. `src/` contains only the NestJS scaffold.
+> **Last updated:** 2026-09-27
+
+# Scope — nivo v1
+
+Defines what the first version of the product does, and what it deliberately does not. 
+Anything not listed under [In scope](#in-scope-v1) is not a v1 feature.
+
+## Purpose
+
+A social media application where users authenticate, publish posts, follow each other,
+interact through likes and comments, and receive notifications about that activity in
+real time.
+
+## Actors
+
+| Actor         | Can do                                                                |
+| ------------- | --------------------------------------------------------------------- |
+| Anonymous     | Read public content.                                                  |
+| Authenticated | Everything anonymous can do, plus publish, follow, like, and comment. |
+| Moderator     | Out of scope for v1. See [Out of scope](#out-of-scope-v1).            |
+
+There is no role system in v1. Authorization is binary: you are either the owner of a
+resource or you are not. Adding roles is a v2 concern.
+
+## Core entities
+
+| Entity         | Purpose                                  | Key relationships                                     |
+| -------------- | ---------------------------------------- | ----------------------------------------------------- |
+| `User`         | Identity and public profile.             | Owns many `Post`, `Comment`; source of many `Follow`. |
+| `Session`      | An authenticated session.                | Belongs to one `User`.                                |
+| `Post`         | A piece of authored content.             | Belongs to one `User` (the author).                   |
+| `Follow`       | A **directed** edge between two users.   | `follower` → `following`, unique per pair.            |
+| `Like`         | A user's reaction to a post.             | Unique per (`User`, `Post`) pair.                     |
+| `Comment`      | A reply to a post.                       | Belongs to one `Post` and one `User`.                 |
+| `Notification` | A record that something happened to you. | Recipient `User`, plus an actor and a target entity.  |
+
+`Session` is owned by the authentication layer (Better Auth) and is exposed to the rest of
+the application only as a resolved identity. The other tables are the application's own.
+
+## Invariants
+
+These are the rules that must hold everywhere. They are called out separately because they
+are the parts most likely to drift between features.
+
+- A `Follow` edge is directed: following is not symmetric.
+- A (`follower`, `following`) pair is unique — following twice is a no-op, not a duplicate row.
+- A user cannot follow themselves.
+- A (`User`, `Post`) pair can be liked at most once; liking twice is idempotent.
+- A `Notification` is addressed to exactly one recipient, never to the actor who caused it.
+- Deleting a post deletes its dependent `Like` and `Comment` rows in the same operation.
+
+## In scope (v1)
+
+**Authentication** — registration, login, logout, and session resolution. Handled by
+Better Auth; the application reads the resulting identity, it does not reimplement password
+hashing or storage.
+
+**Profiles** — display name, handle, and bio. Readable by anyone, editable only by the owner.
+
+**Posts** — create, read, update, and delete. Hard delete (no soft delete, no draft state,
+no editing history).
+
+**Follow graph** — follow and unfollow, follower and following lists, and a follower's feed.
+
+**Likes** — like and unlike a post, with a count on the post.
+
+**Comments** — create, list, and delete a comment on a post. Flat: comments do not nest.
+
+**Feed** — a chronological list of posts from the users the viewer follows. Reverse
+chronological by creation time, no ranking, no personalization, no pagination cursor beyond
+a simple offset/limit.
+
+**Notifications** — persisted records for follow, like, and comment events, with a read
+flag and an unread count.
+
+**Realtime** — push notifications and like counts to connected clients over Socket.IO.
+Clients are authenticated and every event is authorized server-side.
+
+**API surface** — GraphQL, exposed for both queries and mutations. A REST controller exists
+only where the NestJS scaffold created one.
+
+## Out of scope (v1)
+
+Listed explicitly so that growth is a decision rather than an accident.
+
+| Excluded                        | Why deferred                                                                |
+| ------------------------------- | --------------------------------------------------------------------------- |
+| Direct messages                 | Requires realtime presence, delivery state, and read receipts.              |
+| Threaded / nested comments      | Needs a materialized path or recursive CTE; flat is enough to start.        |
+| Media upload and transformation | Object storage, content-type sniffing, and CDN are separate systems.        |
+| Algorithmic feed ranking        | Needs behavioral data v1 does not produce.                                  |
+| Search                          | Postgres full-text first; a search engine only when it proves insufficient. |
+| Moderation and reporting        | Requires a role model and an audit trail.                                   |
+| Email delivery                  | Notifications are in-app only in v1.                                        |
+| Account deletion                | Cascades, retention windows, and soft deletes are a separate design.        |
+
+## Open questions
+
+Real uncertainties, recorded here so they are not silently decided mid-feature. Each one
+should graduate to a decision — and to an ADR if it is expensive to reverse.
+
+- Should a user be allowed to like their own post?
+- Should commenting on a post you cannot see be a `NOT_FOUND` or a `FORBIDDEN`? Leaking
+  existence is the concern.
+- What is the ordering of a comment list — oldest first or newest first (or featured first)?
+- Should the feed be limited to users the viewer follows, or include a public discoverable
+  set? v1 assumes follows only.
+- Is the follow request model immediate in v1, or is there a private-account state?
+
+## Related
+
+- [Architecture overview](../architecture/overview.md)
+- [Testing plan](../testing/plan.md)

@@ -4,6 +4,18 @@
 
 This project is the backend of a full-stack social media application where users can authenticate, customize their profiles, create and share posts, interact with other users, and manage their social connections.
 
+## Documentation
+
+Long-form documentation lives in [`docs/`](docs/README.md). This file holds the short rules that must always be in context; the documents there hold the detail. Neither restates the other — link instead of duplicating.
+
+- [`docs/README.md`](docs/README.md) — onboarding, commands, and the current gap between the prescribed stack and what is installed.
+- [`docs/requirements/scope.md`](docs/requirements/scope.md) — what v1 does and explicitly does not do.
+- [`docs/architecture/overview.md`](docs/architecture/overview.md) — layers, module boundaries, error flow, forbidden dependencies.
+- [`docs/architecture/adr/README.md`](docs/architecture/adr/README.md) — when to record a decision, and the template.
+- [`docs/testing/plan.md`](docs/testing/plan.md) — test layers, file conventions, and what is not worth a test.
+
+Update any document the change invalidates, in the same commit as the code.
+
 ## Tech Stack
 
 - **Language:** TypeScript
@@ -21,6 +33,9 @@ This project is the backend of a full-stack social media application where users
 - **E2E Testing:** Supertest
 - **Load Testing:** k6
 - **Package Manager:** pnpm
+
+> Prescribed stack. It is **not** the same as what is installed — see
+> [docs/README.md](docs/README.md#not-available-yet) for the current gap.
 
 ## Code Style
 
@@ -94,8 +109,8 @@ This project is the backend of a full-stack social media application where users
 - Always type check before considering a task complete.
 - Format code before committing.
 - Before finalizing changes, run:
-    - `pnpm run typecheck`
-    - `pnpm run test`
+  - `pnpm run typecheck`
+  - `pnpm run test`
 - Add tests for meaningful behavior changes or important logic.
 - Do not add tests solely for coverage or to verify trivial implementation details.
 
@@ -115,6 +130,8 @@ Before modifying any files:
 - Use E2E tests for critical user flows and API behavior.
 - Use load tests only for performance-sensitive or explicitly requested scenarios.
 - Test business logic before HTTP endpoints whenever possible.
+
+Long form in [`docs/testing/plan.md`](docs/testing/plan.md).
 
 ## Commits
 
@@ -136,8 +153,10 @@ Apply the **KISS principle** and the **Reflex Ladder** for every implementation:
 1. **YAGNI** — Don't build features that are not currently needed.
 2. **Platform First** — Prefer native Node.js and Web APIs when they are sufficient.
 3. **Existing Dependency** — Do not add a dependency without a concrete use case.
+
 - Prefer well-maintained, established packages when a dependency is justified.
 - Use pnpm for dependency management.
+
 4. **Minimum Code** — Solve the problem with the smallest maintainable solution.
 
 ### Best Code is No Code
@@ -145,6 +164,7 @@ Apply the **KISS principle** and the **Reflex Ladder** for every implementation:
 Every dependency, abstraction and line of code has a maintenance cost.
 
 Avoid:
+
 - premature optimization
 - unnecessary design patterns
 - speculative abstractions
@@ -158,6 +178,7 @@ Avoid:
 Do not blindly implement requests.
 
 Before adding new code, ask:
+
 1. Can this be solved with native browser or Node.js features?
 2. Can an existing dependency already solve it?
 3. Is this abstraction actually reducing complexity?

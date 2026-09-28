@@ -1,0 +1,66 @@
+> **Status:** Accurate as of 2026-09-27. The project is a NestJS scaffold with no domain code.
+> **Last updated:** 2026-09-27
+
+# nivo
+
+Backend for a social media application: authentication, posts, a follow graph, likes,
+comments, notifications, and realtime updates.
+
+**Read [ADR-0001](architecture/adr/ADR-0001-learning-driven-stack.md) first.** The stack was
+chosen to learn unfamiliar technology, not on technical merit. Several decisions here are
+therefore provisional by design, and the architecture doc separates the two kinds.
+
+## Documentation
+
+| Document                                                 | What it covers                                                 |
+| -------------------------------------------------------- | -------------------------------------------------------------- |
+| [requirements/scope.md](requirements/scope.md)           | What v1 does and what it refuses to do.                        |
+| [architecture/overview.md](architecture/overview.md)     | Layers, module boundaries, error flow, forbidden dependencies. |
+| [architecture/adr/README.md](architecture/adr/README.md) | When to record a decision, and the template.                   |
+| [testing/plan.md](testing/plan.md)                       | Test layers, file conventions, and what is not worth a test.   |
+| [../AGENTS.md](../AGENTS.md)                             | Contribution rules that apply to every change.                 |
+
+`AGENTS.md` holds the short rules that must always be in context. The documents here hold
+the long form. Neither restates the other.
+
+## Prerequisites
+
+- **Node.js** — the required version is **not pinned**; `package.json` has no `engines` field.
+- **pnpm** — the package manager for this repository.
+- **PostgreSQL** — _not yet wired up._
+
+## Getting started
+
+Steps verified against `package.json` and `src/` on the date above.
+
+```bash
+pnpm install          # install dependencies
+pnpm run start:dev    # start in watch mode on http://localhost:3000
+pnpm run test         # run unit tests
+```
+
+Everything described in [scope.md](requirements/scope.md) is a target, not a description of current behaviour.
+
+## Commands
+
+| Command               | Purpose                                |
+| --------------------- | -------------------------------------- |
+| `pnpm run start:dev`  | Start with watch mode.                 |
+| `pnpm run start`      | Start without watch mode.              |
+| `pnpm run build`      | Compile to `dist/`.                    |
+| `pnpm run start:prod` | Run the compiled build.                |
+| `pnpm run test`       | Unit tests.                            |
+| `pnpm run test:watch` | Unit tests in watch mode.              |
+| `pnpm run test:cov`   | Unit tests with coverage.              |
+| `pnpm run test:debug` | Vitest inspector, no file parallelism. |
+| `pnpm run test:e2e`   | E2E tests.                             |
+| `pnpm run lint`       | `oxlint`, type-aware.                  |
+| `pnpm run format`     | Prettier over `src/` and `test/`.      |
+
+## Working on this codebase
+
+1. Check the branch. Never commit to `main`; branch first.
+2. Read [AGENTS.md](../AGENTS.md) — it is the source of truth for conventions.
+3. Keep the layering rules in [overview.md](architecture/overview.md). Business logic in a
+   resolver or a controller is the most common way to violate them.
+4. Update any documentation the change invalidates, in the same commit as the code.

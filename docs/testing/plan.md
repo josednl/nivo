@@ -1,0 +1,99 @@
+> **Status:** Conventions fixed. Test infrastructure for PostgreSQL and Redis does not exist yet.
+> **Last updated:** 2026-09-27
+
+# Testing plan
+
+How the codebase is tested, what each layer is for, and what is not worth a test.
+
+## Principles
+
+1. **Test business logic, not transport.** A service behaves the same whether it is reached
+   through GraphQL or a socket. Test it there, once, rather than asserting that a resolver
+   forwards its arguments.
+2. **The cheapest layer that can catch the bug wins.** A wrong authorization rule is a
+   service test. A wrong SQL column is an integration test. A broken route is an e2e test.
+   Do not pay for an e2e test to catch a unit-test bug.
+3. **No tests for trivial implementation details.** Coverage is a signal, not a goal. A test
+   that asserts a getter returns the field it was assigned is cost without value.
+4. **A failing test names the defect.** If the message does not tell you what broke, the
+   test is not finished.
+
+## Layers
+
+| Layer       | Location                                     | Runner             | Needs infra         | Tests                                                           |
+| ----------- | -------------------------------------------- | ------------------ | ------------------- | --------------------------------------------------------------- |
+| Unit        | Co-located, `*.spec.ts`                      | `vitest run`       | No                  | Services, guards, pipes, pure domain rules.                     |
+| Integration | `test/integration/`, `*.integration-spec.ts` | **not configured** | Yes — PostgreSQL    | Drizzle queries, migrations, transactional behaviour, cascades. |
+| E2E         | `test/`, `*.e2e-spec.ts`                     | `test:e2e`         | Yes — full app      | Critical user flows end to end through GraphQL.                 |
+| Load        | `test/load/`, k6 scripts                     | k6                 | Yes — running stack | Only performance-sensitive paths, on request.                   |
+
+## File conventions
+
+- **Unit tests are co-located** with the implementation: `users.service.spec.ts` sits beside
+  `users.service.ts`. This is the default and the large majority of tests.
+- **Integration and e2e tests live under `test/`**, separated by directory.
+- Naming: `filename.kind-spec.ts`, where kind is `unit`, `integration`, or `e2e`. The
+  scaffold uses bare `*.spec.ts` for unit tests; adding the `unit` infix is optional.
+- Integration tests use the `integration` suffix. e2e uses `e2e`.
+
+## What to test
+
+**Service tests** are the backbone. For each public method, cover:
+
+- the happy path,
+- each authorization branch (owner, non-owner, anonymous),
+- the not-found branch,
+- the conflict branch, where the operation is not idempotent,
+- the state left behind when a later step fails, if the method writes more than once.
+
+**Integration tests** earn their cost when the behaviour lives in SQL, not in TypeScript:
+cascading deletes, unique constraint violations, transaction rollback, and index-dependent
+query plans. A query that a service test would mock away needs a real database behind it.
+
+**E2E tests** are reserved for critical flows — registration and login, publishing a post,
+and the follow edge appearing in a feed. A handful of them, running the real schema.
+
+## What not to test
+
+- Getters, setters, and DTO field mappings.
+- Framework behaviour. NestJS and Drizzle already test themselves; a test asserting that a
+  decorator is present tests the decorator library.
+- Private methods. Test through the public surface, or the test is coupled to structure.
+- Error message wording, except for the `extensions.code` that clients actually branch on.
+
+## Test data
+
+Deferred, because it depends on infrastructure that does not exist yet.
+
+## Commands
+
+Verified against `package.json` on the date above.
+
+| Command                     | Runs                                        | Status                                    |
+| --------------------------- | ------------------------------------------- | ----------------------------------------- |
+| `pnpm run test`             | Unit tests via Vitest                       | Available                                 |
+| `pnpm run test:watch`       | Unit tests in watch mode                    | Available                                 |
+| `pnpm run test:cov`         | Unit tests with V8 coverage                 | Available                                 |
+| `pnpm run test:debug`       | Vitest inspector, no parallelism            | Available                                 |
+| `pnpm run test:e2e`         | E2E tests, `vitest.config.e2e.ts`           | Available                                 |
+| `pnpm run typecheck`        | Type check, `tsc --noEmit`                  | **Missing from `package.json`**           |
+| `pnpm run test:integration` | Integration tests                           | **Does not exist**                        |
+| `pnpm run lint`             | `oxlint --type-aware src/ test/`            | Available                                 |
+| `pnpm run format`           | Prettier over `src/**/*.ts`, `test/**/*.ts` | Available — does not cover `docs/**/*.md` |
+
+## Definition of done for a change
+
+A change is done when:
+
+1. `pnpm run test` passes.
+2. `pnpm run test:e2e` passes, if the change touches a critical flow.
+3. `pnpm run lint` passes.
+4. `pnpm run typecheck` passes — once the script exists.
+5. New behaviour has a test. Changed behaviour has an updated test.
+6. Code is formatted.
+7. Documentation that the change invalidates has been updated in the same commit.
+
+## Related
+
+- [Scope](../requirements/scope.md)
+- [Architecture overview](../architecture/overview.md)
