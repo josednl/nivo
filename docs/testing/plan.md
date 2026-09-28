@@ -29,12 +29,47 @@ How the codebase is tested, what each layer is for, and what is not worth a test
 
 ## File conventions
 
-- **Unit tests are co-located** with the implementation: `users.service.spec.ts` sits beside
-  `users.service.ts`. This is the default and the large majority of tests.
+- **Unit tests are co-located** with the implementation: `create-post.service.spec.ts` sits
+  beside `create-post.service.ts`. This is the default and the large majority of tests.
+- **One use case, one test file.** Since a use case is one service, it is also one spec, and
+  a failing test names the operation that broke. The cost is a few dozen small files instead
+  of a few large ones; that trade is deliberate and is made in
+  [ADR-0002](../architecture/adr/ADR-0002-modular-monolith-hexagonal-lite.md).
 - **Integration and e2e tests live under `test/`**, separated by directory.
 - Naming: `filename.kind-spec.ts`, where kind is `unit`, `integration`, or `e2e`. The
   scaffold uses bare `*.spec.ts` for unit tests; adding the `unit` infix is optional.
 - Integration tests use the `integration` suffix. e2e uses `e2e`.
+
+## Assembling a module under test
+
+Every module exposes a `compose.ts` that assembles it for tests, with optional overrides:
+
+```ts
+// src/modules/posts/compose.ts
+export function composePostsModule(overrides?: Partial<Providers>) { ... }
+```
+
+Integration tests call it instead of repeating `Test.createTestingModule`. That is the whole
+reason the file exists — a module whose tests wire dependencies inline has not gained
+anything from having it.
+
+**What `compose.ts` is not:** a second composition root for production. NestJS builds its
+container from the `@Module` decorator, so the wiring lives there and stays there. `compose.ts`
+is imported directly by tests and is deliberately **not** re-exported from `index.ts` — if it
+were, production code could import the test assembler.
+
+## Cross-module test rules
+
+- **A test imports another module only through its `index.ts`.** Reaching into
+  `../notifications/infrastructure/` from a `posts` test defeats the boundary the test
+  exists to protect.
+- **Cross-module writes are tested as one operation.** When
+  `comments.AddCommentService.add()` writes to two modules in one transaction, the test
+  asserts both rows land and that neither lands when the second step fails. Two tests cannot
+  see the transaction, so they cannot verify the invariant that matters.
+- **Use `compose.ts` overrides to substitute a fake** when a test is not about the
+  collaborating module. Overriding is the point of the file; if every test runs the real
+  collaborator, the abstraction is unused.
 
 ## What to test
 

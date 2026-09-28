@@ -43,16 +43,16 @@ mistaken for the one actually taken.
 
 ## Consequences
 
-**Tests have a higher-than-usual architectural relevance.** In a learning-oriented project, tests 
-serve as a verification mechanism and also as an explicit representation of system intent 
-and expected behavior. Therefore, the conventions defined in docs/testing/plan.md are considered 
+**Tests have a higher-than-usual architectural relevance.** In a learning-oriented project, tests
+serve as a verification mechanism and also as an explicit representation of system intent
+and expected behavior. Therefore, the conventions defined in docs/testing/plan.md are considered
 part of the project's engineering design rather than boilerplate.
 
-**Learning objectives should determine the sequencing of work rather than drive parallelization.** When working 
-with an unfamiliar technology stack, introducing one concern at a time enables clearer isolation of concepts, 
-behaviors, and failure modes. Introducing additional unfamiliar concerns—such as load testing, media uploads, 
-or caching—while a feature is still being understood increases cognitive and technical complexity without necessarily 
-increasing learning value. This can make it more difficult to identify the source of problems and to establish a 
+**Learning objectives should determine the sequencing of work rather than drive parallelization.** When working
+with an unfamiliar technology stack, introducing one concern at a time enables clearer isolation of concepts,
+behaviors, and failure modes. Introducing additional unfamiliar concerns—such as load testing, media uploads,
+or caching—while a feature is still being understood increases cognitive and technical complexity without necessarily
+increasing learning value. This can make it more difficult to identify the source of problems and to establish a
 clear understanding of the underlying architecture.
 
 ## Related

@@ -58,11 +58,14 @@ preference.
 What was decided, as a direct commitment in the active voice: "Services throw domain
 errors. Resolvers do not catch them."
 
-## Alternative
+## Alternatives considered
 
-The option considered most seriously, and why it lost. One is enough — the point is to
-capture the reasoning while it is still available, not to survey every option. If there was
-no serious alternative, write "none"; that is worth knowing too.
+Each with a real reason for rejection. This section is what makes the ADR worth reading; if
+you cannot name what was rejected, there was no decision. One substantive alternative is
+enough — the point is to capture the reasoning while it is still available, not to survey
+every option. "None" is a valid answer, and worth knowing too.
+
+### <Alternative> — rejected because <reason>
 
 ## Consequences
 
@@ -74,6 +77,8 @@ only benefits was not a real trade-off.
 
 - [ADR-0001](ADR-0001-learning-driven-stack.md) — Stack selected to learn unfamiliar
   technology. Accepted 2026-09-27.
+- [ADR-0002](ADR-0002-modular-monolith-hexagonal-lite.md) — Modular monolith, domain-oriented
+  modules, hexagonal-lite. Accepted 2026-09-28.
 
 Deliberately not recorded as ADRs, because each restates a rule already settled in
 [overview.md](../overview.md) and [AGENTS.md](../../../AGENTS.md) rather than making an

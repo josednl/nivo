@@ -35,7 +35,8 @@ Update any document the change invalidates, in the same commit as the code.
 - **Package Manager:** pnpm
 
 > Prescribed stack. It is **not** the same as what is installed — see
-> [docs/README.md](docs/README.md#not-available-yet) for the current gap.
+> [docs/README.md](docs/README.md#prerequisites) for what is wired up today, and
+> [docs/testing/plan.md](docs/testing/plan.md#commands) for which commands exist.
 
 ## Code Style
 
@@ -54,13 +55,35 @@ Update any document the change invalidates, in the same commit as the code.
 
 ## Architecture
 
-- Keep business logic out of NestJS controllers and GraphQL resolvers.
-- Keep controllers and resolvers focused on transport/API concerns.
-- Encapsulate business logic in services.
-- Keep database access out of controllers and resolvers.
-- Keep validation separate from business logic.
-- Prefer small, focused modules.
+**Modular monolith, modules organized by domain, four-layer hexagonal-lite split.** One deployable, one module per business domain, and a bounded form of the ports-and-adapters pattern. Long form in [`docs/architecture/overview.md`](docs/architecture/overview.md); reasoning in [ADR-0002](docs/architecture/adr/ADR-0002-modular-monolith-hexagonal-lite.md).
+
+### Module rules
+
+- **One use case, one service, one file.** `create-post.service.ts` holds `CreatePostService`. A service never accumulates unrelated operations, and no second layer goes between the resolver and the work.
+- Keep business logic out of GraphQL resolvers and Socket.IO gateways.
+- Keep resolvers and gateways focused on transport/API concerns.
+- **REST is the health check only**, at `src/app.controller.ts`, outside `modules/`. A module's `presentation/` holds resolvers and gateways, never a controller. A domain operation does not get a REST endpoint.
+- Keep database access out of `presentation/` and `application/`; it belongs in `infrastructure/`.
+- Keep validation separate from business logic — Zod schemas live in `presentation/`, at the boundary.
 - Do not expose database models directly through the GraphQL API.
+- Prefer small, focused modules.
+- **A module imports only from another module's `index.ts`** — never its repository, never its tables.
+- **`index.ts` declares the public API.** What is absent from it does not cross. A module's internals are not its contract.
+- **Cross-module writes share one Drizzle transaction.** Every repository signature takes an optional transaction handle; the module that owns the user-facing operation opens and commits it.
+- **Do not add a `domain/` folder unless the module has pure rules or its own domain errors.** No aggregate justification, no folder.
+- **A folder with one file is probably a file.**
+
+### "Hexagonal-lite" means
+
+The layer structure is canonical; the **ports are not**.
+
+- **No port interfaces.** `domain/` declares no `IPostRepository`; `application/` imports the concrete Drizzle repository. A port appears only when a second implementation or a test double earns it.
+- **No framework-free application layer.** `domain/` does not import NestJS; `application/` does, because its services are `@Injectable()`.
+- **No aggregates by default.** Only where an invariant justifies one.
+
+This is **not** Clean Architecture — its defining feature is the use-case/entity separation, and there is nothing here to separate them from: `domain/` exists in one of the eight modules, so the other seven have no entity layer at all. The `presentation/` folder name is the one convention borrowed from it.
+
+If a change starts adding interfaces, indirection layers, or a network boundary between modules, that is a departure from this decision, not an improvement to it.
 
 ## GraphQL
 

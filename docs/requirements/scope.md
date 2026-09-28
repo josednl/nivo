@@ -3,7 +3,7 @@
 
 # Scope — nivo v1
 
-Defines what the first version of the product does, and what it deliberately does not. 
+Defines what the first version of the product does, and what it deliberately does not.
 Anything not listed under [In scope](#in-scope-v1) is not a v1 feature.
 
 ## Purpose
@@ -77,8 +77,9 @@ flag and an unread count.
 **Realtime** — push notifications and like counts to connected clients over Socket.IO.
 Clients are authenticated and every event is authorized server-side.
 
-**API surface** — GraphQL, exposed for both queries and mutations. A REST controller exists
-only where the NestJS scaffold created one.
+**API surface** — GraphQL, exposed for both queries and mutations. REST exists only for the
+health check, at `src/app.controller.ts` outside `modules/`, because a load balancer cannot
+speak GraphQL. A domain operation does not get a REST endpoint.
 
 ## Out of scope (v1)
 
