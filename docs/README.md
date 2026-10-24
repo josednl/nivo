@@ -57,6 +57,26 @@ Everything described in [scope.md](requirements/scope.md) is a target, not a des
 | `pnpm run lint`       | `oxlint`, type-aware.                  |
 | `pnpm run format`     | Prettier over `src/` and `test/`.      |
 
+## Local tooling
+
+This repo ships a few local tools that are available in the environment; none are required.
+
+### MCPs (`opencode.json`)
+
+| MCP              | Type   | Purpose                                                               |
+| ---------------- | ------ | --------------------------------------------------------------------- |
+| `context7`       | remote | Up-to-date library/framework docs (NestJS, Drizzle, GraphQL, etc.).   |
+
+### Project skills (`.opencode/skills/`)
+
+| Skill                  | Purpose                                                                                         |
+| ---------------------- | ----------------------------------------------------------------------------------------------- |
+| `nivo-vertical-slice`  | End-to-end workflow for adding one use case/module following the layering rules.                |
+| `nivo-backend-review`  | Review checklist for boundaries, auth, transactions, errors, and tests.                         |
+| `test-first`           | Red-green-refactor for behavior changes/bugs at the cheapest test layer.                        |
+| `grilling`             | Stress-tests a plan/decision before implementation.                                             |
+| `systematic-debugging` | Root-cause-first debugging process for failures/unexpected behavior.                            |
+
 ## Working on this codebase
 
 1. Check the branch. Never commit to `main`; branch first.
