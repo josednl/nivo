@@ -18,6 +18,7 @@ therefore provisional by design, and the architecture doc separates the two kind
 | [architecture/overview.md](architecture/overview.md)     | Layers, module boundaries, error flow, forbidden dependencies. |
 | [architecture/adr/README.md](architecture/adr/README.md) | When to record a decision, and the template.                   |
 | [testing/plan.md](testing/plan.md)                       | Test layers, file conventions, and what is not worth a test.   |
+| [ROADMAP.md](ROADMAP.md)                                 | Phased execution plan from scaffold to v1.                     |
 | [../AGENTS.md](../AGENTS.md)                             | Contribution rules that apply to every change.                 |
 
 `AGENTS.md` holds the short rules that must always be in context. The documents here hold
