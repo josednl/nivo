@@ -13,8 +13,8 @@
 
 **Goal:** Establish local development dependencies and configure data access layer.
 
-- [ ] Run Postgres and Redis via Docker Compose.
-- [ ] Configure ORM integration (Drizzle) and migration execution workflow.
+- [x] Run Postgres and Redis via Docker Compose.
+- [x] Configure ORM integration (Drizzle) and migration execution workflow.
 
 **Exit criteria:** The application can run queries and execute migrations against the local infrastructure.
 
