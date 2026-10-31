@@ -1,7 +1,7 @@
 # Roadmap — nivo
 
 > **Status:** Target roadmap  
-> **Last updated:** 2026-10-24  
+> **Last updated:** 2026-10-30
 > **Scope:** Reference [docs/requirements/scope.md](requirements/scope.md) and [docs/architecture/overview.md](architecture/overview.md).
 > **Note:** This is a high-level guide. Follow [AGENTS.md](../AGENTS.md), [architecture/overview.md](architecture/overview.md) and [testing/plan.md](testing/plan.md) for detailed rules.
 
@@ -24,9 +24,9 @@
 
 **Goal:** Prepare application scaffolding and establish development guardrails.
 
-- [ ] Implement central error handling and GraphQL integration.
+- [x] Implement central error handling and GraphQL integration.
 - [ ] Establish standard domain module layout.
-- [ ] Configure static analysis (`typecheck`) and base testing scripts.
+- [x] Configure static analysis (`typecheck`) and base testing scripts.
 
 **Exit criteria:** Core error mapping works, GraphQL endpoint responds, and quality scripts pass.
 

@@ -1,5 +1,6 @@
-> **Status:** Target — the module layout below does not exist yet. `src/` contains only the NestJS scaffold.
-> **Last updated:** 2026-09-27
+> **Status:** Target — no domain modules exist yet. `src/` contains common infrastructure
+> (database, errors, GraphQL) and the health controller.
+> **Last updated:** 2026-10-30
 
 # Architecture overview
 
@@ -270,8 +271,15 @@ Unrecognized exceptions are logged internally and returned to the client as a ge
 `INTERNAL_ERROR`. Stack traces and internal messages never cross the boundary. Resolvers
 contain no `try`/`catch` for error translation — that is `formatError`'s job alone.
 
+Errors Apollo raises before a resolver runs (parse or validation) keep their `GRAPHQL_*`
+code; they are request errors, not application errors, and are not remapped.
+
 Module-specific domain errors live in that module's `domain/errors/` and are mapped in the
 same central place; they are not translated where they are thrown.
+
+Until the first domain query exists, `common/graphql` exposes a temporary `_ping` query so
+the schema has a `Query` root. It is scaffolding and is removed when the first domain
+resolver lands.
 
 ## Request walkthrough
 

@@ -1,5 +1,6 @@
-> **Status:** Target — no domain code exists yet. `src/` contains only the NestJS scaffold.
-> **Last updated:** 2026-09-27
+> **Status:** Target — no domain code exists yet. `src/` contains common infrastructure
+> (database, errors, GraphQL) and the health controller.
+> **Last updated:** 2026-10-30
 
 # Scope — nivo v1
 

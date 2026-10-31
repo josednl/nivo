@@ -1,5 +1,6 @@
-> **Status:** Accurate as of 2026-09-27. The project is a NestJS scaffold with no domain code.
-> **Last updated:** 2026-09-27
+> **Status:** Accurate as of 2026-10-30. The project has a NestJS scaffold with GraphQL/Apollo,
+> centralized error mapping, and database wiring, but no domain code.
+> **Last updated:** 2026-10-30
 
 # nivo
 
@@ -28,7 +29,7 @@ the long form. Neither restates the other.
 
 - **Node.js** — the required version is **not pinned**; `package.json` has no `engines` field.
 - **pnpm** — the package manager for this repository.
-- **PostgreSQL** — _not yet wired up._
+- **PostgreSQL** — run via Docker Compose; see [`docker-compose.yml`](../docker-compose.yml).
 
 ## Getting started
 
@@ -55,6 +56,7 @@ Everything described in [scope.md](requirements/scope.md) is a target, not a des
 | `pnpm run test:cov`   | Unit tests with coverage.              |
 | `pnpm run test:debug` | Vitest inspector, no file parallelism. |
 | `pnpm run test:e2e`   | E2E tests.                             |
+| `pnpm run typecheck`  | Type check with `tsc --noEmit`.        |
 | `pnpm run lint`       | `oxlint`, type-aware.                  |
 | `pnpm run format`     | Prettier over `src/` and `test/`.      |
 

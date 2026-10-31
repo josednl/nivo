@@ -1,5 +1,6 @@
-> **Status:** Conventions fixed. Test infrastructure for PostgreSQL and Redis does not exist yet.
-> **Last updated:** 2026-09-27
+> **Status:** Conventions fixed. GraphQL error mapping is unit-tested. Test infrastructure for
+> PostgreSQL and Redis does not exist yet.
+> **Last updated:** 2026-10-30
 
 # Testing plan
 
@@ -22,7 +23,7 @@ How the codebase is tested, what each layer is for, and what is not worth a test
 
 | Layer       | Location                                     | Runner             | Needs infra         | Tests                                                           |
 | ----------- | -------------------------------------------- | ------------------ | ------------------- | --------------------------------------------------------------- |
-| Unit        | Co-located, `*.spec.ts`                      | `vitest run`       | No                  | Services, guards, pipes, pure domain rules.                     |
+| Unit        | Co-located, `*.spec.ts`                      | `vitest run`       | No                  | Services, guards, pipes, pure rules, error mapping.             |
 | Integration | `test/integration/`, `*.integration-spec.ts` | **not configured** | Yes — PostgreSQL    | Drizzle queries, migrations, transactional behaviour, cascades. |
 | E2E         | `test/`, `*.e2e-spec.ts`                     | `test:e2e`         | Yes — full app      | Critical user flows end to end through GraphQL.                 |
 | Load        | `test/load/`, k6 scripts                     | k6                 | Yes — running stack | Only performance-sensitive paths, on request.                   |
@@ -73,6 +74,9 @@ were, production code could import the test assembler.
 
 ## What to test
 
+**Centralized error mapping** is tested as a unit because clients branch on
+`extensions.code`. Assert the code and any field details, not message wording.
+
 **Service tests** are the backbone. For each public method, cover:
 
 - the happy path,
@@ -111,7 +115,7 @@ Verified against `package.json` on the date above.
 | `pnpm run test:cov`         | Unit tests with V8 coverage                 | Available                                 |
 | `pnpm run test:debug`       | Vitest inspector, no parallelism            | Available                                 |
 | `pnpm run test:e2e`         | E2E tests, `vitest.config.e2e.ts`           | Available                                 |
-| `pnpm run typecheck`        | Type check, `tsc --noEmit`                  | **Missing from `package.json`**           |
+| `pnpm run typecheck`        | Type check, `tsc --noEmit`                  | Available                                 |
 | `pnpm run test:integration` | Integration tests                           | **Does not exist**                        |
 | `pnpm run lint`             | `oxlint --type-aware src/ test/`            | Available                                 |
 | `pnpm run format`           | Prettier over `src/**/*.ts`, `test/**/*.ts` | Available — does not cover `docs/**/*.md` |
@@ -123,7 +127,7 @@ A change is done when:
 1. `pnpm run test` passes.
 2. `pnpm run test:e2e` passes, if the change touches a critical flow.
 3. `pnpm run lint` passes.
-4. `pnpm run typecheck` passes — once the script exists.
+4. `pnpm run typecheck` passes.
 5. New behaviour has a test. Changed behaviour has an updated test.
 6. Code is formatted.
 7. Documentation that the change invalidates has been updated in the same commit.

@@ -7,9 +7,7 @@ import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
 export class AppController {
   private readonly logger = new Logger(AppController.name);
 
-  constructor(
-    @Inject(DATABASE_CONNECTION) private readonly db: PostgresJsDatabase,
-  ) {}
+  constructor(@Inject(DATABASE_CONNECTION) private readonly db: PostgresJsDatabase) {}
 
   @Get()
   async getHello() {
