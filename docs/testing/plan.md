@@ -1,5 +1,6 @@
-> **Status:** Conventions fixed. GraphQL error mapping is unit-tested. Test infrastructure for
-> PostgreSQL and Redis does not exist yet.
+> **Status:** Conventions fixed. GraphQL error mapping is unit-tested. Unit and e2e suites are
+> separated; no e2e tests exist yet. Test infrastructure for PostgreSQL and Redis does not
+> exist yet.
 > **Last updated:** 2026-10-30
 
 # Testing plan
@@ -37,6 +38,8 @@ How the codebase is tested, what each layer is for, and what is not worth a test
   of a few large ones; that trade is deliberate and is made in
   [ADR-0002](../architecture/adr/ADR-0002-modular-monolith-hexagonal-lite.md).
 - **Integration and e2e tests live under `test/`**, separated by directory.
+- **Unit and e2e runners are separated.** `pnpm run test` excludes `*.e2e-spec.ts`;
+  `pnpm run test:e2e` runs only those files.
 - Naming: `filename.kind-spec.ts`, where kind is `unit`, `integration`, or `e2e`. The
   scaffold uses bare `*.spec.ts` for unit tests; adding the `unit` infix is optional.
 - Integration tests use the `integration` suffix. e2e uses `e2e`.
@@ -114,7 +117,7 @@ Verified against `package.json` on the date above.
 | `pnpm run test:watch`       | Unit tests in watch mode                    | Available                                 |
 | `pnpm run test:cov`         | Unit tests with V8 coverage                 | Available                                 |
 | `pnpm run test:debug`       | Vitest inspector, no parallelism            | Available                                 |
-| `pnpm run test:e2e`         | E2E tests, `vitest.config.e2e.ts`           | Available                                 |
+| `pnpm run test:e2e`         | E2E tests, `vitest.config.e2e.ts`           | Available — no e2e tests yet              |
 | `pnpm run typecheck`        | Type check, `tsc --noEmit`                  | Available                                 |
 | `pnpm run test:integration` | Integration tests                           | **Does not exist**                        |
 | `pnpm run lint`             | `oxlint --type-aware src/ test/`            | Available                                 |
