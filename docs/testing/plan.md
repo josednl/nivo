@@ -46,11 +46,18 @@ How the codebase is tested, what each layer is for, and what is not worth a test
 
 ## Assembling a module under test
 
-Every module exposes a `compose.ts` that assembles it for tests, with optional overrides:
+Every module exposes a `compose.ts` that assembles it for tests, with optional overrides.
 
 ```ts
 // src/modules/posts/compose.ts
-export function composePostsModule(overrides?: Partial<Providers>) { ... }
+import { Test, type TestingModuleBuilder } from '@nestjs/testing';
+import { PostsModule } from './posts.module.js';
+
+export function composePostsModule(
+  configure: (builder: TestingModuleBuilder) => TestingModuleBuilder = (builder) => builder,
+) {
+  return configure(Test.createTestingModule({ imports: [PostsModule] }));
+}
 ```
 
 Integration tests call it instead of repeating `Test.createTestingModule`. That is the whole
