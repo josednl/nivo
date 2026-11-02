@@ -25,7 +25,6 @@
 **Goal:** Prepare application scaffolding and establish development guardrails.
 
 - [x] Implement central error handling and GraphQL integration.
-- [ ] Establish standard domain module layout.
 - [x] Configure static analysis (`typecheck`) and base testing scripts.
 
 **Exit criteria:** Core error mapping works, GraphQL endpoint responds, and quality scripts pass.
