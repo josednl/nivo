@@ -1,6 +1,6 @@
-> **Status:** Accurate as of 2026-10-30. The project has a NestJS scaffold with GraphQL/Apollo,
-> centralized error mapping, and database wiring, but no domain code.
-> **Last updated:** 2026-10-30
+> **Status:** Accurate as of 2026-11-02. The project has a NestJS scaffold with GraphQL/Apollo,
+> centralized error mapping, database wiring, and Better Auth persistence. There is no domain code yet.
+> **Last updated:** 2026-11-02
 
 # nivo
 
@@ -31,12 +31,20 @@ the long form. Neither restates the other.
 - **pnpm** — the package manager for this repository.
 - **PostgreSQL** — run via Docker Compose; see [`docker-compose.yml`](../docker-compose.yml).
 
+## Environment
+
+Copy [`.env.example`](../.env.example) to `.env` and set `BETTER_AUTH_SECRET` to a random value.
+`BETTER_AUTH_URL` defaults to `http://localhost:3000`. The e2e suite derives `nivo_test` from
+`DATABASE_URL` unless `TEST_DATABASE_URL` is set, and refuses to run against a database whose
+name does not end in `_test`.
+
 ## Getting started
 
 Steps verified against `package.json` and `src/` on the date above.
 
 ```bash
 pnpm install          # install dependencies
+pnpm db:migrate       # apply pending database migrations
 pnpm run start:dev    # start in watch mode on http://localhost:3000
 pnpm run test         # run unit tests
 ```
@@ -45,20 +53,24 @@ Everything described in [scope.md](requirements/scope.md) is a target, not a des
 
 ## Commands
 
-| Command               | Purpose                                |
-| --------------------- | -------------------------------------- |
-| `pnpm run start:dev`  | Start with watch mode.                 |
-| `pnpm run start`      | Start without watch mode.              |
-| `pnpm run build`      | Compile to `dist/`.                    |
-| `pnpm run start:prod` | Run the compiled build.                |
-| `pnpm run test`       | Unit tests.                            |
-| `pnpm run test:watch` | Unit tests in watch mode.              |
-| `pnpm run test:cov`   | Unit tests with coverage.              |
-| `pnpm run test:debug` | Vitest inspector, no file parallelism. |
-| `pnpm run test:e2e`   | E2E tests.                             |
-| `pnpm run typecheck`  | Type check with `tsc --noEmit`.        |
-| `pnpm run lint`       | `oxlint`, type-aware.                  |
-| `pnpm run format`     | Prettier over `src/` and `test/`.      |
+| Command                  | Purpose                                    |
+| ------------------------ | ------------------------------------------ |
+| `pnpm run start:dev`     | Start with watch mode.                     |
+| `pnpm run start`         | Start without watch mode.                  |
+| `pnpm run build`         | Compile to `dist/`.                        |
+| `pnpm run start:prod`    | Run the compiled build.                    |
+| `pnpm run test`          | Unit tests.                                |
+| `pnpm run test:watch`    | Unit tests in watch mode.                  |
+| `pnpm run test:cov`      | Unit tests with coverage.                  |
+| `pnpm run test:debug`    | Vitest inspector, no file parallelism.     |
+| `pnpm run test:e2e`      | E2E tests against the test database.       |
+| `pnpm run auth:generate` | Regenerate the Better Auth Drizzle schema. |
+| `pnpm run db:generate`   | Generate a Drizzle migration.              |
+| `pnpm run db:migrate`    | Apply pending migrations.                  |
+| `pnpm run db:studio`     | Open Drizzle Studio.                       |
+| `pnpm run typecheck`     | Type check with `tsc --noEmit`.            |
+| `pnpm run lint`          | `oxlint`, type-aware.                      |
+| `pnpm run format`        | Prettier over `src/` and `test/`.          |
 
 ## Local tooling
 

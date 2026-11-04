@@ -1,6 +1,6 @@
 > **Status:** Target — no domain code exists yet. `src/` contains common infrastructure
-> (database, errors, GraphQL) and the health controller.
-> **Last updated:** 2026-10-30
+> (database, errors, GraphQL), the health controller, and Better Auth persistence.
+> **Last updated:** 2026-11-02
 
 # Scope — nivo v1
 

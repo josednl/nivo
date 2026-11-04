@@ -1,5 +1,5 @@
-> **Status:** Process defined for a single-author workflow. One ADR recorded.
-> **Last updated:** 2026-09-27
+> **Status:** Process defined for a single-author workflow. Three ADRs recorded.
+> **Last updated:** 2026-11-02
 
 # Architecture Decision Records
 
@@ -79,6 +79,8 @@ only benefits was not a real trade-off.
   technology. Accepted 2026-09-27.
 - [ADR-0002](ADR-0002-modular-monolith-hexagonal-lite.md) — Modular monolith, domain-oriented
   modules, hexagonal-lite. Accepted 2026-09-28.
+- [ADR-0003](ADR-0003-better-auth-http-surface.md) — Better Auth owns its HTTP surface.
+  Accepted 2026-11-02.
 
 Deliberately not recorded as ADRs, because each restates a rule already settled in
 [overview.md](../overview.md) and [AGENTS.md](../../../AGENTS.md) rather than making an

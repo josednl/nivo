@@ -1,7 +1,7 @@
 > **Status:** Conventions fixed. GraphQL error mapping is unit-tested. Unit and e2e suites are
-> separated; no e2e tests exist yet. Test infrastructure for PostgreSQL and Redis does not
-> exist yet.
-> **Last updated:** 2026-10-30
+> separated; the auth registration/login flow has e2e coverage against a dedicated test
+> database. General integration test infrastructure and Redis test infrastructure do not exist yet.
+> **Last updated:** 2026-11-02
 
 # Testing plan
 
@@ -26,7 +26,7 @@ How the codebase is tested, what each layer is for, and what is not worth a test
 | ----------- | -------------------------------------------- | ------------------ | ------------------- | --------------------------------------------------------------- |
 | Unit        | Co-located, `*.spec.ts`                      | `vitest run`       | No                  | Services, guards, pipes, pure rules, error mapping.             |
 | Integration | `test/integration/`, `*.integration-spec.ts` | **not configured** | Yes — PostgreSQL    | Drizzle queries, migrations, transactional behaviour, cascades. |
-| E2E         | `test/`, `*.e2e-spec.ts`                     | `test:e2e`         | Yes — full app      | Critical user flows end to end through GraphQL.                 |
+| E2E         | `test/`, `*.e2e-spec.ts`                     | `test:e2e`         | Yes — full app      | Critical user flows end to end through public transports.       |
 | Load        | `test/load/`, k6 scripts                     | k6                 | Yes — running stack | Only performance-sensitive paths, on request.                   |
 
 ## File conventions
@@ -112,7 +112,10 @@ and the follow edge appearing in a feed. A handful of them, running the real sch
 
 ## Test data
 
-Deferred, because it depends on infrastructure that does not exist yet.
+The auth e2e suite uses a dedicated `nivo_test` database. Its setup derives the database name
+from `DATABASE_URL` (or uses `TEST_DATABASE_URL`), refuses to run unless the name ends in
+`_test`, creates the database when missing, applies migrations, and truncates the auth tables
+between tests. General domain test data remains deferred.
 
 ## Commands
 
@@ -124,7 +127,7 @@ Verified against `package.json` on the date above.
 | `pnpm run test:watch`       | Unit tests in watch mode                    | Available                                 |
 | `pnpm run test:cov`         | Unit tests with V8 coverage                 | Available                                 |
 | `pnpm run test:debug`       | Vitest inspector, no parallelism            | Available                                 |
-| `pnpm run test:e2e`         | E2E tests, `vitest.config.e2e.ts`           | Available — no e2e tests yet              |
+| `pnpm run test:e2e`         | E2E tests, `vitest.config.e2e.ts`           | Available — auth flow covered             |
 | `pnpm run typecheck`        | Type check, `tsc --noEmit`                  | Available                                 |
 | `pnpm run test:integration` | Integration tests                           | **Does not exist**                        |
 | `pnpm run lint`             | `oxlint --type-aware src/ test/`            | Available                                 |

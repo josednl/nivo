@@ -1,7 +1,7 @@
 # Roadmap — nivo
 
 > **Status:** Target roadmap  
-> **Last updated:** 2026-10-30
+> **Last updated:** 2026-11-02
 > **Scope:** Reference [docs/requirements/scope.md](requirements/scope.md) and [docs/architecture/overview.md](architecture/overview.md).
 > **Note:** This is a high-level guide. Follow [AGENTS.md](../AGENTS.md), [architecture/overview.md](architecture/overview.md) and [testing/plan.md](testing/plan.md) for detailed rules.
 
@@ -35,7 +35,7 @@
 
 **Goal:** Manage user identity and access control across API routes.
 
-- [ ] Integrate authentication provider (Better Auth) with database persistence.
+- [x] Integrate authentication provider (Better Auth) with database persistence.
 - [ ] Implement authentication guards and GraphQL context resolution.
 
 **Exit criteria:** Users can authenticate, and protected resources validate active sessions.

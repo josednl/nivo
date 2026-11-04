@@ -1,6 +1,6 @@
 > **Status:** Target — no domain modules exist yet. `src/` contains common infrastructure
-> (database, errors, GraphQL) and the health controller.
-> **Last updated:** 2026-10-30
+> (database, errors, GraphQL), the health controller, and the Better Auth integration.
+> **Last updated:** 2026-11-02
 
 # Architecture overview
 
@@ -114,10 +114,12 @@ inside `modules/` and one outside:
 | `@WebSocketGateway()` | `<module>/presentation/` | realtime events                       |
 | `@Controller()`       | `src/app.controller.ts`  | the health endpoint, and nothing else |
 
-**REST exists here only for the health check.** A domain operation is GraphQL; there is no
-parallel REST surface to keep in step, and adding one would be a second way to express the
-same rule — which is exactly the kind of duplication that drifts. Health is the exception
-because a load balancer cannot speak GraphQL.
+**REST exists here only for the health check and the authentication provider.** A domain
+operation is GraphQL; there is no parallel REST surface to keep in step, and adding one would
+be a second way to express the same rule — which is exactly the kind of duplication that
+drifts. Health is the exception because a load balancer cannot speak GraphQL. Better Auth
+owns its own HTTP endpoints under `/api/auth/*`; they are provider transport, not a domain
+REST surface. See [ADR-0003](adr/ADR-0003-better-auth-http-surface.md).
 
 That controller sits at the root of `src/`, outside `modules/`, because it belongs to no
 domain. It answers for the process, not for any module's data, so putting it in a module
@@ -272,7 +274,9 @@ Unrecognized exceptions are logged internally and returned to the client as a ge
 contain no `try`/`catch` for error translation — that is `formatError`'s job alone.
 
 Errors Apollo raises before a resolver runs (parse or validation) keep their `GRAPHQL_*`
-code; they are request errors, not application errors, and are not remapped.
+code; they are request errors, not application errors, and are not remapped. Better Auth
+endpoints under `/api/auth/*` return the provider's own error responses; they are provider
+transport and sit outside this GraphQL error flow. See [ADR-0003](adr/ADR-0003-better-auth-http-surface.md).
 
 Module-specific domain errors live in that module's `domain/errors/` and are mapped in the
 same central place; they are not translated where they are thrown.
@@ -341,13 +345,14 @@ some rest on a rule, others on a preference about unfamiliar technology.
 
 **Cost and structure** — the module layout.
 
-| Decision                    | Basis                                                                                                                 | ADR                                                         |
-| --------------------------- | --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| Modular monolith            | One process; a network boundary is a separate decision, not a cleanup task.                                           | [ADR-0002](adr/ADR-0002-modular-monolith-hexagonal-lite.md) |
-| Modules cut by domain       | The technical-layer default gets worse as the domain grows.                                                           | [ADR-0002](adr/ADR-0002-modular-monolith-hexagonal-lite.md) |
-| Hexagonal-lite, no ports    | An interface with one implementation provides neither separation nor reuse.                                           | [ADR-0002](adr/ADR-0002-modular-monolith-hexagonal-lite.md) |
-| DDD depth only where earned | A value object is only meaningful once there is an invariant it protects.                                             | [ADR-0002](adr/ADR-0002-modular-monolith-hexagonal-lite.md) |
-| One service per use case    | A class that accumulates operations becomes a god-file, and its size says nothing about whether they belong together. | [ADR-0002](adr/ADR-0002-modular-monolith-hexagonal-lite.md) |
+| Decision                          | Basis                                                                                                                 | ADR                                                         |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| Modular monolith                  | One process; a network boundary is a separate decision, not a cleanup task.                                           | [ADR-0002](adr/ADR-0002-modular-monolith-hexagonal-lite.md) |
+| Modules cut by domain             | The technical-layer default gets worse as the domain grows.                                                           | [ADR-0002](adr/ADR-0002-modular-monolith-hexagonal-lite.md) |
+| Hexagonal-lite, no ports          | An interface with one implementation provides neither separation nor reuse.                                           | [ADR-0002](adr/ADR-0002-modular-monolith-hexagonal-lite.md) |
+| DDD depth only where earned       | A value object is only meaningful once there is an invariant it protects.                                             | [ADR-0002](adr/ADR-0002-modular-monolith-hexagonal-lite.md) |
+| One service per use case          | A class that accumulates operations becomes a god-file, and its size says nothing about whether they belong together. | [ADR-0002](adr/ADR-0002-modular-monolith-hexagonal-lite.md) |
+| Better Auth owns its HTTP surface | The provider defines its request/response contract; a GraphQL wrapper would reimplement it.                           | [ADR-0003](adr/ADR-0003-better-auth-http-surface.md)        |
 
 ## Related
 
