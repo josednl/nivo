@@ -36,7 +36,7 @@
 **Goal:** Manage user identity and access control across API routes.
 
 - [x] Integrate authentication provider (Better Auth) with database persistence.
-- [ ] Implement authentication guards and GraphQL context resolution.
+- [x] Implement authentication guards and GraphQL context resolution.
 
 **Exit criteria:** Users can authenticate, and protected resources validate active sessions.
 
