@@ -1,3 +1,5 @@
+import type { Request, Response } from 'express';
+
 export interface AuthUser {
   id: string;
   email: string;
@@ -13,9 +15,13 @@ export interface AuthSession {
   userId: string;
 }
 
+export interface GraphQLRequest extends Request {
+  user?: AuthUser | null;
+}
+
 export interface GraphQLContext {
-  req: any;
-  res: any;
+  req: GraphQLRequest;
+  res: Response;
   user: AuthUser | null;
   session: AuthSession | null;
 }

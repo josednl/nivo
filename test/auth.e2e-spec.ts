@@ -66,6 +66,37 @@ describe('Auth e2e', () => {
     expect(signedOut.body).toBeNull();
   });
 
+  it('rejects the protected me query without a session', async () => {
+    const response = await request(app.getHttpServer())
+      .post('/graphql')
+      .send({ query: '{ me { id email } }' })
+      .expect(200);
+
+    expect(response.body.errors?.[0]?.extensions?.code).toBe('UNAUTHENTICATED');
+  });
+
+  it('resolves the viewer for the protected me query', async () => {
+    const email = 'ada@example.com';
+    const password = 'password123';
+
+    const signUp = await request(app.getHttpServer())
+      .post('/api/auth/sign-up/email')
+      .send({ name: 'Ada', email, password })
+      .expect(200);
+
+    const sessionCookie = getCookieHeader(signUp.headers['set-cookie']);
+    expect(sessionCookie).not.toBe('');
+
+    const response = await request(app.getHttpServer())
+      .post('/graphql')
+      .set('Cookie', sessionCookie)
+      .send({ query: '{ me { id email name } }' })
+      .expect(200);
+
+    expect(response.body.data.me.email).toBe(email);
+    expect(response.body.data.me.name).toBe('Ada');
+  });
+
   it('keeps GraphQL and the health check working', async () => {
     const graphql = await request(app.getHttpServer())
       .post('/graphql')
