@@ -1,6 +1,7 @@
 > **Status:** Target — no domain code exists yet. `src/` contains common infrastructure
-> (database, errors, GraphQL), the health controller, and Better Auth persistence.
-> **Last updated:** 2026-11-02
+> (database, errors, GraphQL), the health controller, and the Better Auth integration
+> (persistence, guards, context, `me` query).
+> **Last updated:** 2026-11-10
 
 # Scope — nivo v1
 
@@ -96,6 +97,7 @@ Listed explicitly so that growth is a decision rather than an accident.
 | Moderation and reporting        | Requires a role model and an audit trail.                                   |
 | Email delivery                  | Notifications are in-app only in v1.                                        |
 | Account deletion                | Cascades, retention windows, and soft deletes are a separate design.        |
+| Private accounts / follow requests | v1 uses immediate follow; approval flows and visibility states are a v2 concern. |
 
 ## Open questions
 
@@ -106,9 +108,6 @@ should graduate to a decision — and to an ADR if it is expensive to reverse.
 - Should commenting on a post you cannot see be a `NOT_FOUND` or a `FORBIDDEN`? Leaking
   existence is the concern.
 - What is the ordering of a comment list — oldest first or newest first (or featured first)?
-- Should the feed be limited to users the viewer follows, or include a public discoverable
-  set? v1 assumes follows only.
-- Is the follow request model immediate in v1, or is there a private-account state?
 
 ## Related
 

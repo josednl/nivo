@@ -1,7 +1,7 @@
 # Roadmap — nivo
 
 > **Status:** Target roadmap  
-> **Last updated:** 2026-11-02
+> **Last updated:** 2026-11-10
 > **Scope:** Reference [docs/requirements/scope.md](requirements/scope.md) and [docs/architecture/overview.md](architecture/overview.md).
 > **Note:** This is a high-level guide. Follow [AGENTS.md](../AGENTS.md), [architecture/overview.md](architecture/overview.md) and [testing/plan.md](testing/plan.md) for detailed rules.
 
@@ -16,7 +16,7 @@
 - [x] Run Postgres and Redis via Docker Compose.
 - [x] Configure ORM integration (Drizzle) and migration execution workflow.
 
-**Exit criteria:** The application can run queries and execute migrations against the local infrastructure.
+**Exit criteria:** The application can run queries and execute migrations against the local infrastructure. Redis runs as a container only at this stage; the application-side client is wired in [Phase 6](#phase-6-realtime-layer).
 
 ---
 
@@ -46,21 +46,27 @@
 
 **Goal:** Implement fundamental business domains in logical order.
 
+Domain modules and derived capabilities, in dependency order (Feed is a query owned by `posts/`, not a module):
+
 - [ ] **Users**: Profile management.
 - [ ] **Posts**: Content publishing and retrieval.
 - [ ] **Follows**: User relationships and edge rules.
-- [ ] **Likes & Comments**: Basic interactions on posts.
+- [ ] **Feed**: Chronological posts from followed users. The query lives in `posts/`, which owns the feed queries per the architecture.
+- [ ] **Likes**: Like, unlike, and the count on a post.
+- [ ] **Comments**: Create, list, and delete comments on a post.
+
+**Exit criteria:** Every domain operation is exposed through GraphQL with service-level tests, the SQL-backed invariants (uniqueness, cascades, transaction rollback) are covered by integration tests, and the temporary `_ping` query is removed once the first domain resolver lands.
 
 ---
 
-### Phase 5: Activity feed & notifications
+### Phase 5: Notifications
 
-**Goal:** Connect domain events to user feeds and transactional updates.
+**Goal:** Persist notifications for follow, like, and comment events, in the same transaction as the operation that caused them.
 
-- [ ] Implement persistent notification system.
-- [ ] Build follower-based chronological feed calculation.
+- [ ] Implement notification records for **follow**, **like**, and **comment** events, written in the transaction opened by the triggering module.
+- [ ] Implement mark-as-read and the unread count.
 
-**Exit criteria:** Actions generate target notifications and posts appear correctly in follower feeds.
+**Exit criteria:** Actions generate notifications addressed to the recipient (never the actor); the triggering write and its notification land together or not at all.
 
 ---
 
@@ -68,8 +74,9 @@
 
 **Goal:** Push live updates to active clients.
 
-- [ ] Integrate Socket.IO gateway with authentication.
-- [ ] Dispatch realtime events upon completed database transactions.
+- [ ] Add Socket.IO (`@nestjs/websockets`, `@nestjs/platform-socket.io`) and wire the already-installed `ioredis` client (currently unused) for realtime fan-out.
+- [ ] Integrate Socket.IO gateway with handshake authentication.
+- [ ] Dispatch realtime events after the database transaction commits: new notifications and like-count updates.
 
 **Exit criteria:** Authenticated clients receive post-commit events over WebSockets.
 
@@ -81,5 +88,8 @@
 
 - [ ] Create multi-stage production Dockerfile and stack orchestration.
 - [ ] Run complete test suite and verify against project scope documents.
+- [ ] Final documentation audit — confirm status lines in [docs/README.md](README.md), [scope.md](requirements/scope.md), [architecture/overview.md](architecture/overview.md) match the shipped state (routine doc sync happens per change, per AGENTS.md).
+- [ ] Confirm Redis holds only realtime/ephemeral infrastructure, no domain data.
+- [ ] Optional: k6 load tests on performance-sensitive paths, on request.
 
 **Exit criteria:** Full stack runs via Docker Compose and matches v1 specifications.

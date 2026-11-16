@@ -1,6 +1,7 @@
 > **Status:** Target — no domain modules exist yet. `src/` contains common infrastructure
-> (database, errors, GraphQL), the health controller, and the Better Auth integration.
-> **Last updated:** 2026-11-02
+> (database, errors, GraphQL), the health controller, and the Better Auth integration
+> (persistence, guards, context, `me` query).
+> **Last updated:** 2026-11-10
 
 # Architecture overview
 
@@ -36,7 +37,7 @@ rules about what a viewer may see, not just rows to list.
 | `follows/`       | the follow graph                                  | **full DDD tactical depth** — see [below](#depth-is-earned-not-uniform) |
 | `likes/`         | like, unlike, and the count on a post             | one row per (`user`, `post`)                                            |
 | `comments/`      | creating, listing, deleting comments on a post    | flat in v1; threading is deferred                                       |
-| `notifications/` | notification records, unread counts, mark-as-read | driven by `follows/` and `comments/`                                    |
+| `notifications/` | notification records, unread counts, mark-as-read | driven by `follows/`, `likes/`, and `comments/`                        |
 | `realtime/`      | gateway, event authorization, fan-out             | no tables, so no `infrastructure/`                                      |
 
 ## Layers
