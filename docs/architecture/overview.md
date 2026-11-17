@@ -1,7 +1,7 @@
 > **Status:** Target — no domain modules exist yet. `src/` contains common infrastructure
 > (database, errors, GraphQL), the health controller, and the Better Auth integration
 > (persistence, guards, context, `me` query).
-> **Last updated:** 2026-11-10
+> **Last updated:** 2026-11-16
 
 # Architecture overview
 
@@ -31,8 +31,8 @@ rules about what a viewer may see, not just rows to list.
 
 | Module           | Owns                                              | Shape                                                                   |
 | ---------------- | ------------------------------------------------- | ----------------------------------------------------------------------- |
-| `auth/`          | registration, login, session resolution           | Better Auth delegates persistence; the module wraps it                  |
-| `users/`         | profile read and update                           | one row per user, no aggregate                                          |
+| `auth/`          | registration, login, session resolution           | Better Auth delegates persistence; the module wraps it. Owns the identity table (`user`), the only table another module may reference, through `auth/index.ts`. |
+| `users/`         | profile read and update                           | one row per user, no aggregate; `user_profiles` references the identity table in `auth/` with `ON DELETE CASCADE`. |
 | `posts/`         | post lifecycle and the feed queries               | largest module; six operations                                          |
 | `follows/`       | the follow graph                                  | **full DDD tactical depth** — see [below](#depth-is-earned-not-uniform) |
 | `likes/`         | like, unlike, and the count on a post             | one row per (`user`, `post`)                                            |

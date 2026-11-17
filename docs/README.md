@@ -1,7 +1,7 @@
 > **Status:** Accurate as of 2026-11-10. The project has a NestJS scaffold with GraphQL/Apollo,
 > centralized error mapping, database wiring, and the Better Auth integration (persistence,
 > guards, context, `me` query). There is no domain code yet.
-> **Last updated:** 2026-11-10
+> **Last updated:** 2026-11-16
 
 # nivo
 

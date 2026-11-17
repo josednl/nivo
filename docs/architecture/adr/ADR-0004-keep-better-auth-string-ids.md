@@ -1,16 +1,13 @@
 > **Status:** Accepted
 > **Date:** 2026-11-16
 
-# ADR-0004 — Keep Better Auth string IDs; do not adopt UUIDs
+# ADR-0004 ï¿½ Keep Better Auth string IDs; do not adopt UUIDs
 
 ## Context
 
 The `user.id` column is `text` and Better Auth generates random, non-sequential string IDs
 by default. The question arose whether the auth IDs should be UUIDs (`advanced.database.generateId: "uuid"`),
 on the assumption that UUIDs are more secure, more conventional, or better suited as primary keys.
-
-The answer depends on whether there is a functional benefit and on when the cost of changing
-would be lowest.
 
 ## Decision
 
@@ -20,7 +17,7 @@ modules (e.g., `user_profiles.user_id`). Do not adopt UUIDs.
 
 ## Alternatives considered
 
-### UUID via `advanced.database.generateId: "uuid"` — rejected because it buys nothing here
+### UUID via `advanced.database.generateId: "uuid"` ï¿½ rejected because it buys nothing here
 
 UUID v4 provides 122 random bits; Better Auth's default IDs are also random and unpredictable.
 Neither is enumerable or sequential, so the security argument does not apply. The remaining
@@ -29,10 +26,10 @@ other systems) are not needed: IDs are opaque to the client, and the public iden
 be `handle`, not the user ID.
 
 The cost is concrete: switching requires regenerating the auth schema, writing a migration,
-and — critically — the existing base62 IDs cannot be cast to `uuid`. Any migration would have
+and critically the existing base62 IDs cannot be cast to `uuid`. Any migration would have
 to wipe or remap existing rows. There is no functional gain to justify that.
 
-### Mixed ID types (UUID for some tables, serial for others) — rejected as unnecessary complexity
+### Mixed ID types (UUID for some tables, serial for others) ï¿½ rejected as unnecessary complexity
 
 Better Auth supports a `generateId` callback that returns different strategies per table.
 This would introduce per-table ID type decisions and complicate foreign keys, with no benefit
@@ -54,7 +51,7 @@ for a single-author v1.
 
 ## Related
 
-- [ADR-0001 — Stack selected to learn unfamiliar technology](ADR-0001-learning-driven-stack.md)
-- [ADR-0003 — Better Auth owns its HTTP surface](ADR-0003-better-auth-http-surface.md)
-- [Architecture overview — module table](../overview.md)
-- [Scope — Core entities](../../requirements/scope.md)
+- [ADR-0001](ADR-0001-learning-driven-stack.md)
+- [ADR-0003](ADR-0003-better-auth-http-surface.md)
+- [Architecture overview](../overview.md)
+- [Scope](../../requirements/scope.md)
