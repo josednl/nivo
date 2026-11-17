@@ -49,7 +49,7 @@ export async function prepareTestDatabase(): Promise<void> {
   }
 }
 
-export async function truncateAuthTables(): Promise<void> {
+export async function truncateDatabase(): Promise<void> {
   const client = postgres(getDatabaseUrl(), { max: 1 });
 
   try {
@@ -60,3 +60,5 @@ export async function truncateAuthTables(): Promise<void> {
     await client.end();
   }
 }
+
+export const truncateAuthTables = truncateDatabase;

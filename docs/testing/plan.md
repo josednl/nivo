@@ -1,7 +1,8 @@
-> **Status:** Conventions fixed. GraphQL error mapping is unit-tested. Unit and e2e suites are
-> separated; the auth registration/login flow has e2e coverage against a dedicated test
-> database. General integration test infrastructure and Redis test infrastructure do not exist yet.
-> **Last updated:** 2026-11-02
+> **Status:** Conventions fixed. GraphQL error mapping is unit-tested. Unit, integration, and e2e
+> suites are separated; the auth registration/login flow has e2e coverage against a dedicated test
+> database. An integration test runner is configured (`pnpm run test:integration`); no integration
+> specs exist yet. Redis test infrastructure does not exist yet.
+> **Last updated:** 2026-11-16
 
 # Testing plan
 
@@ -25,7 +26,7 @@ How the codebase is tested, what each layer is for, and what is not worth a test
 | Layer       | Location                                     | Runner             | Needs infra         | Tests                                                           |
 | ----------- | -------------------------------------------- | ------------------ | ------------------- | --------------------------------------------------------------- |
 | Unit        | Co-located, `*.spec.ts`                      | `vitest run`       | No                  | Services, guards, pipes, pure rules, error mapping.             |
-| Integration | `test/integration/`, `*.integration-spec.ts` | **not configured** | Yes — PostgreSQL    | Drizzle queries, migrations, transactional behaviour, cascades. |
+| Integration | `test/integration/`, `*.integration-spec.ts` | `test:integration` | Yes — PostgreSQL    | Drizzle queries, migrations, transactional behaviour, cascades. |
 | E2E         | `test/`, `*.e2e-spec.ts`                     | `test:e2e`         | Yes — full app      | Critical user flows end to end through public transports.       |
 | Load        | `test/load/`, k6 scripts                     | k6                 | Yes — running stack | Only performance-sensitive paths, on request.                   |
 
@@ -115,7 +116,8 @@ and the follow edge appearing in a feed. A handful of them, running the real sch
 The auth e2e suite uses a dedicated `nivo_test` database. Its setup derives the database name
 from `DATABASE_URL` (or uses `TEST_DATABASE_URL`), refuses to run unless the name ends in
 `_test`, creates the database when missing, applies migrations, and truncates the auth tables
-between tests. General domain test data remains deferred.
+between tests. The shared truncate helper is now `truncateDatabase` (auth tables plus cascaded
+domain tables). General domain test data remains deferred.
 
 ## Commands
 
@@ -129,7 +131,7 @@ Verified against `package.json` on the date above.
 | `pnpm run test:debug`       | Vitest inspector, no parallelism            | Available                                 |
 | `pnpm run test:e2e`         | E2E tests, `vitest.config.e2e.ts`           | Available — auth flow covered             |
 | `pnpm run typecheck`        | Type check, `tsc --noEmit`                  | Available                                 |
-| `pnpm run test:integration` | Integration tests                           | **Does not exist**                        |
+| `pnpm run test:integration` | Integration tests, `vitest.config.integration.ts` | Available — no specs yet             |
 | `pnpm run lint`             | `oxlint --type-aware src/ test/`            | Available                                 |
 | `pnpm run format`           | Prettier over `src/**/*.ts`, `test/**/*.ts` | Available — does not cover `docs/**/*.md` |
 

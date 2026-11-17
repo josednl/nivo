@@ -65,6 +65,7 @@ Everything described in [scope.md](requirements/scope.md) is a target, not a des
 | `pnpm run test:cov`      | Unit tests with coverage.                  |
 | `pnpm run test:debug`    | Vitest inspector, no file parallelism.     |
 | `pnpm run test:e2e`      | E2E tests against the test database.       |
+| `pnpm run test:integration` | Integration tests against the test database. |
 | `pnpm run auth:generate` | Regenerate the Better Auth Drizzle schema. |
 | `pnpm run db:generate`   | Generate a Drizzle migration.              |
 | `pnpm run db:migrate`    | Apply pending migrations.                  |

@@ -1,6 +1,6 @@
 import request from 'supertest';
 import { createApp } from '../src/bootstrap.js';
-import { truncateAuthTables } from './setup/database.js';
+import { truncateDatabase } from './setup/database.js';
 
 function getCookieHeader(setCookie: string | string[] | undefined): string {
   const cookies = Array.isArray(setCookie) ? setCookie : setCookie ? [setCookie] : [];
@@ -21,7 +21,7 @@ describe('Auth e2e', () => {
   });
 
   beforeEach(async () => {
-    await truncateAuthTables();
+    await truncateDatabase();
   });
 
   it('registers, logs in, resolves and invalidates a session', async () => {
