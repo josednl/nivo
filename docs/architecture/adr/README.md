@@ -1,4 +1,4 @@
-> **Status:** Process defined for a single-author workflow. Three ADRs recorded.
+> **Status:** Process defined for a single-author workflow. Four ADRs recorded.
 > **Last updated:** 2026-11-02
 
 # Architecture Decision Records
@@ -81,6 +81,8 @@ only benefits was not a real trade-off.
   modules, hexagonal-lite. Accepted 2026-09-28.
 - [ADR-0003](ADR-0003-better-auth-http-surface.md) — Better Auth owns its HTTP surface.
   Accepted 2026-11-02.
+- [ADR-0004](ADR-0004-keep-better-auth-string-ids.md) — Keep Better Auth string IDs; do not
+  adopt UUIDs. Accepted 2026-11-16.
 
 Deliberately not recorded as ADRs, because each restates a rule already settled in
 [overview.md](../overview.md) and [AGENTS.md](../../../AGENTS.md) rather than making an
@@ -93,3 +95,4 @@ these is ever contested, that contest is what earns it an ADR.
 - [Architecture overview](../overview.md)
 - [Scope: open questions](../../requirements/scope.md#open-questions)
 - [AGENTS.md](../../../AGENTS.md)
+
