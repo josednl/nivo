@@ -1,6 +1,7 @@
 > **Status:** Conventions fixed. GraphQL error mapping is unit-tested. Unit, integration, and e2e
 > suites are separated; the auth registration/login flow and the users profile flow have e2e
-> coverage against a dedicated test database. Integration specs exist for profile cascades.
+> coverage against a dedicated test database. Integration specs exist for profile cascades,
+> upsert, and handle uniqueness.
 > Redis test infrastructure does not exist yet.
 > **Last updated:** 2026-11-20
 
