@@ -1,7 +1,7 @@
-> **Status:** Target — no domain modules exist yet. `src/` contains common infrastructure
-> (database, errors, GraphQL), the health controller, and the Better Auth integration
-> (persistence, guards, context, `me` query).
-> **Last updated:** 2026-11-16
+> **Status:** Target — one domain module exists: `users/` (profile read and update). The rest of
+> `src/` contains common infrastructure (database, errors, GraphQL), the health controller, and
+> the Better Auth integration (persistence, guards, context, `me` query).
+> **Last updated:** 2026-11-20
 
 # Architecture overview
 
@@ -281,10 +281,6 @@ transport and sit outside this GraphQL error flow. See [ADR-0003](adr/ADR-0003-b
 
 Module-specific domain errors live in that module's `domain/errors/` and are mapped in the
 same central place; they are not translated where they are thrown.
-
-Until the first domain query exists, `common/graphql` exposes a temporary `_ping` query so
-the schema has a `Query` root. It is scaffolding and is removed when the first domain
-resolver lands.
 
 ## Request walkthrough
 

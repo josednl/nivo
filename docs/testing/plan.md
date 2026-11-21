@@ -1,8 +1,8 @@
 > **Status:** Conventions fixed. GraphQL error mapping is unit-tested. Unit, integration, and e2e
-> suites are separated; the auth registration/login flow has e2e coverage against a dedicated test
-> database. An integration test runner is configured (`pnpm run test:integration`); no integration
-> specs exist yet. Redis test infrastructure does not exist yet.
-> **Last updated:** 2026-11-16
+> suites are separated; the auth registration/login flow and the users profile flow have e2e
+> coverage against a dedicated test database. Integration specs exist for profile cascades.
+> Redis test infrastructure does not exist yet.
+> **Last updated:** 2026-11-20
 
 # Testing plan
 

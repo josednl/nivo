@@ -1,13 +1,7 @@
 import request from 'supertest';
 import { createApp } from '../src/bootstrap.js';
 import { truncateDatabase } from './setup/database.js';
-
-function getCookieHeader(setCookie: string | string[] | undefined): string {
-  const cookies = Array.isArray(setCookie) ? setCookie : setCookie ? [setCookie] : [];
-
-  return cookies.map((cookie) => cookie.split(';')[0]).join('; ');
-}
-
+import { getCookieHeader } from './setup/http.js';
 describe('Auth e2e', () => {
   let app: Awaited<ReturnType<typeof createApp>>;
 
@@ -100,13 +94,12 @@ describe('Auth e2e', () => {
   it('keeps GraphQL and the health check working', async () => {
     const graphql = await request(app.getHttpServer())
       .post('/graphql')
-      .send({ query: '{ _ping }' })
+      .send({ query: '{ profile(handle: "nobody") { handle } }' })
       .expect(200);
 
-    expect(graphql.body.data._ping).toBe(true);
+    expect(graphql.body.errors?.[0]?.extensions?.code).toBe('NOT_FOUND');
 
     const health = await request(app.getHttpServer()).get('/').expect(200);
-
     expect(health.body.status).toBe('ok');
   });
 });

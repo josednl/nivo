@@ -5,7 +5,6 @@ import type { Response } from 'express';
 import { formatError } from '../errors/index.js';
 import { auth } from '#modules/auth/index.js';
 import type { GraphQLContext, GraphQLRequest, AuthUser, AuthSession } from './graphql-context.js';
-import { PingResolver } from './ping.resolver.js';
 
 function toHeaders(headers: GraphQLRequest['headers']): Headers {
   const result = new Headers();
@@ -97,6 +96,6 @@ function toHeaders(headers: GraphQLRequest['headers']): Headers {
       }),
     }),
   ],
-  providers: [PingResolver],
+  providers: [],
 })
 export class GraphqlConfigModule {}
