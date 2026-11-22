@@ -68,6 +68,34 @@ describe('formatError', () => {
     });
   });
 
+  it('maps a database unique violation to CONFLICT without leaking the query', () => {
+    const cause = Object.assign(new Error('duplicate key value violates unique constraint'), {
+      name: 'PostgresError',
+      code: '23505',
+    });
+    const queryError = Object.assign(new Error('Failed query: INSERT INTO "user_profiles"'), {
+      cause,
+    });
+
+    const result = formatError(formattedError, wrap(queryError));
+
+    expect(result.extensions?.code).toBe('CONFLICT');
+    expect(result.message).not.toContain('INSERT');
+  });
+
+  it('finds a unique violation behind nested causes', () => {
+    const cause = Object.assign(new Error('duplicate key'), {
+      name: 'PostgresError',
+      code: '23505',
+    });
+    const nested = Object.assign(new Error('driver error'), { cause });
+    const outer = Object.assign(new Error('query failed'), { cause: nested });
+
+    const result = formatError(formattedError, wrap(outer));
+
+    expect(result.extensions?.code).toBe('CONFLICT');
+  });
+
   it('masks unknown errors and removes the stack trace', () => {
     const result = formatError(formattedError, wrap(new Error('database password leaked')));
 

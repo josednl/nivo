@@ -3,6 +3,7 @@ import { Logger } from '@nestjs/common';
 import type { GraphQLFormattedError } from 'graphql';
 import { ZodError } from 'zod';
 import { AppError, type ErrorCode } from './app-error.js';
+import { isUniqueViolation } from './unique-violation.js';
 
 const logger = new Logger('GraphQLFormatError');
 
@@ -69,6 +70,10 @@ export function formatError(
 
   if (isGraphQLRequestError(formattedError)) {
     return formattedError;
+  }
+
+  if (isUniqueViolation(originalError)) {
+    return toFormattedError(formattedError, 'CONFLICT', 'Conflict');
   }
 
   logger.error(

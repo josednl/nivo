@@ -1,7 +1,7 @@
 > **Status:** Target — one domain module exists: `users/` (profile read and update). The rest of
 > `src/` contains common infrastructure (database, errors, GraphQL), the health controller, and
 > the Better Auth integration (persistence, guards, context, `me` query).
-> **Last updated:** 2026-11-20
+> **Last updated:** 2026-11-21
 
 # Architecture overview
 
@@ -270,9 +270,11 @@ the transport layer.
 | missing identity  | `UNAUTHENTICATED`   | 401                     |
 | anything else     | `INTERNAL_ERROR`    | 500                     |
 
-Unrecognized exceptions are logged internally and returned to the client as a generic
-`INTERNAL_ERROR`. Stack traces and internal messages never cross the boundary. Resolvers
-contain no `try`/`catch` for error translation — that is `formatError`'s job alone.
+Database unique violations (Postgres `23505`) are mapped to `CONFLICT` in the same place,
+including races that bypass a service-level pre-check. Unrecognized exceptions are logged
+internally and returned to the client as a generic `INTERNAL_ERROR`. Stack traces and internal
+messages never cross the boundary. Resolvers contain no `try`/`catch` for error translation —
+that is `formatError`'s job alone.
 
 Errors Apollo raises before a resolver runs (parse or validation) keep their `GRAPHQL_*`
 code; they are request errors, not application errors, and are not remapped. Better Auth
