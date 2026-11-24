@@ -15,6 +15,13 @@
       "when": 1794877830827,
       "tag": "0001_secret_stardust",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795478459524,
+      "tag": "0002_medical_wonder_man",
+      "breakpoints": true
     }
   ]
 }

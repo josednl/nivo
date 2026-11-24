@@ -1,0 +1,43 @@
+import { Inject, Injectable } from '@nestjs/common';
+import { DATABASE_CONNECTION, db } from '#common/database/index.js';
+import { eq } from 'drizzle-orm';
+import { posts } from './posts.schema.js';
+
+export type PostRow = typeof posts.$inferSelect;
+export type NewPost = typeof posts.$inferInsert;
+export type PostPatch = Partial<Pick<PostRow, 'content'>>;
+
+type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
+export type DbHandle = typeof db | Transaction;
+
+@Injectable()
+export class PostsRepository {
+  constructor(@Inject(DATABASE_CONNECTION) private readonly database: typeof db) {}
+
+  private connection(tx?: DbHandle): DbHandle {
+    return tx ?? this.database;
+  }
+
+  async findById(id: string, tx?: DbHandle): Promise<PostRow | undefined> {
+    const rows = await this.connection(tx).select().from(posts).where(eq(posts.id, id)).limit(1);
+    return rows[0];
+  }
+
+  async insert(post: NewPost, tx?: DbHandle): Promise<PostRow> {
+    const rows = await this.connection(tx).insert(posts).values(post).returning();
+    return rows[0];
+  }
+
+  async update(id: string, patch: PostPatch, tx?: DbHandle): Promise<PostRow> {
+    const rows = await this.connection(tx)
+      .update(posts)
+      .set(patch)
+      .where(eq(posts.id, id))
+      .returning();
+    return rows[0];
+  }
+
+  async delete(id: string, tx?: DbHandle): Promise<void> {
+    await this.connection(tx).delete(posts).where(eq(posts.id, id));
+  }
+}
