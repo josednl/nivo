@@ -1,7 +1,8 @@
-> **Status:** Target — domain code now exists for `users/` (profile read and update). The rest
-> of `src/` contains common infrastructure (database, errors, GraphQL), the health controller,
-> and the Better Auth integration (persistence, guards, context, `me` query).
-> **Last updated:** 2026-11-20
+> **Status:** Target — domain code now exists for `users/` (profile read and update) and `posts/`
+> (create, read, update, and delete). The rest of `src/` contains common infrastructure
+> (database, errors, GraphQL), the health controller, and the Better Auth integration
+> (persistence, guards, context, `me` query).
+> **Last updated:** 2026-11-23
 
 # Scope — nivo v1
 

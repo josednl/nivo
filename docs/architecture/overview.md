@@ -1,7 +1,8 @@
-> **Status:** Target — one domain module exists: `users/` (profile read and update). The rest of
-> `src/` contains common infrastructure (database, errors, GraphQL), the health controller, and
-> the Better Auth integration (persistence, guards, context, `me` query).
-> **Last updated:** 2026-11-21
+> **Status:** Target — two domain modules exist: `users/` (profile read and update) and `posts/`
+> (create, read, update, and delete). The rest of `src/` contains common infrastructure
+> (database, errors, GraphQL), the health controller, and the Better Auth integration
+> (persistence, guards, context, `me` query).
+> **Last updated:** 2026-11-23
 
 # Architecture overview
 

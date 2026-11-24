@@ -49,7 +49,7 @@
 Domain modules and derived capabilities, in dependency order (Feed is a query owned by `posts/`, not a module):
 
 - [x] **Users**: Profile management (`profile(handle)` read, `updateProfile` owner-only upsert).
-- [ ] **Posts**: Content publishing and retrieval.
+- [x] **Posts**: Content publishing and retrieval.
 - [ ] **Follows**: User relationships and edge rules.
 - [ ] **Feed**: Chronological posts from followed users. The query lives in `posts/`, which owns the feed queries per the architecture.
 - [ ] **Likes**: Like, unlike, and the count on a post.
