@@ -3,7 +3,7 @@
 > coverage against a dedicated test database. Integration specs exist for profile cascades,
 > upsert, and handle uniqueness.
 > Redis test infrastructure does not exist yet.
-> **Last updated:** 2026-11-20
+> **Last updated:** 2026-11-23
 
 # Testing plan
 
@@ -130,9 +130,9 @@ Verified against `package.json` on the date above.
 | `pnpm run test:watch`       | Unit tests in watch mode                    | Available                                 |
 | `pnpm run test:cov`         | Unit tests with V8 coverage                 | Available                                 |
 | `pnpm run test:debug`       | Vitest inspector, no parallelism            | Available                                 |
-| `pnpm run test:e2e`         | E2E tests, `vitest.config.e2e.ts`           | Available — auth flow covered             |
+| `pnpm run test:e2e`         | E2E tests, `vitest.config.e2e.ts`           | Available — auth and users profile flows covered |
 | `pnpm run typecheck`        | Type check, `tsc --noEmit`                  | Available                                 |
-| `pnpm run test:integration` | Integration tests, `vitest.config.integration.ts` | Available — no specs yet             |
+| `pnpm run test:integration` | Integration tests, `vitest.config.integration.ts` | Available — profile cascades, upsert, handle uniqueness |
 | `pnpm run lint`             | `oxlint --type-aware src/ test/`            | Available                                 |
 | `pnpm run format`           | Prettier over `src/**/*.ts`, `test/**/*.ts` | Available — does not cover `docs/**/*.md` |
 

@@ -124,4 +124,58 @@ describe('UpdateProfileService', () => {
     expect(findByUserId).toHaveBeenCalledWith('u1');
     expect(update).toHaveBeenCalledWith('u1', { displayName: 'Ada2' });
   });
+
+  it('allows keeping the handle when it already belongs to the viewer', async () => {
+    const existing = {
+      userId: 'u1',
+      handle: 'ada',
+      displayName: 'Ada',
+      bio: null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    const findByUserId = vi.fn().mockResolvedValue(existing);
+    const findByHandle = vi.fn().mockResolvedValue(existing);
+    const insert = vi.fn();
+    const update = vi.fn().mockResolvedValue({ ...existing, bio: 'hi' });
+    const repository = {
+      findByUserId,
+      findByHandle,
+      insert,
+      update,
+    } as unknown as ProfilesRepository;
+    const service = new UpdateProfileService(repository);
+
+    const result = await service.update({ id: 'u1', name: 'Ada' }, { handle: 'ada', bio: 'hi' });
+
+    expect(result.bio).toBe('hi');
+    expect(update).toHaveBeenCalledWith('u1', { handle: 'ada', bio: 'hi' });
+  });
+
+  it('returns the existing profile unchanged when the patch is empty', async () => {
+    const existing = {
+      userId: 'u1',
+      handle: 'ada',
+      displayName: 'Ada',
+      bio: null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    const findByUserId = vi.fn().mockResolvedValue(existing);
+    const findByHandle = vi.fn();
+    const insert = vi.fn();
+    const update = vi.fn();
+    const repository = {
+      findByUserId,
+      findByHandle,
+      insert,
+      update,
+    } as unknown as ProfilesRepository;
+    const service = new UpdateProfileService(repository);
+
+    const result = await service.update({ id: 'u1', name: 'Ada' }, {});
+
+    expect(result).toBe(existing);
+    expect(update).not.toHaveBeenCalled();
+  });
 });

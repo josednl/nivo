@@ -1,7 +1,7 @@
-import { Test } from '@nestjs/testing';
-import { DatabaseModule, db } from '#common/database/index.js';
-import { AuthModule, user } from '#modules/auth/index.js';
-import { UsersModule, GetProfileService, UpdateProfileService } from '#modules/users/index.js';
+import { composeUsersModule } from '#modules/users/compose.js';
+import { db } from '#common/database/index.js';
+import { user } from '#modules/auth/index.js';
+import { GetProfileService, UpdateProfileService } from '#modules/users/index.js';
 import { sql, eq } from 'drizzle-orm';
 
 describe('profiles integration', () => {
@@ -9,9 +9,7 @@ describe('profiles integration', () => {
   let updateProfile: UpdateProfileService;
 
   beforeAll(async () => {
-    const moduleRef = await Test.createTestingModule({
-      imports: [DatabaseModule, AuthModule, UsersModule],
-    }).compile();
+    const moduleRef = await composeUsersModule().compile();
     getProfile = moduleRef.get(GetProfileService);
     updateProfile = moduleRef.get(UpdateProfileService);
   });
