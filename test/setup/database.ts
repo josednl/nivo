@@ -60,5 +60,3 @@ export async function truncateDatabase(): Promise<void> {
     await client.end();
   }
 }
-
-export const truncateAuthTables = truncateDatabase;

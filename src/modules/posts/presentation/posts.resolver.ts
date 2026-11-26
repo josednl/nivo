@@ -1,8 +1,7 @@
 import { UseGuards } from '@nestjs/common';
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { AuthGuard, CurrentUser } from '#modules/auth/index.js';
-import { ZodValidationPipe } from '#common/graphql/index.js';
-import type { AuthUser } from '#common/graphql/index.js';
+import { ZodValidationPipe, type AuthUser } from '#common/graphql/index.js';
 import type { PostRow } from '../infrastructure/posts.repository.js';
 import { createPostSchema } from './create-post.zod.js';
 import { getPostSchema } from './get-post.zod.js';

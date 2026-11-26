@@ -2,7 +2,7 @@ import { ApolloDriver, type ApolloDriverConfig } from '@nestjs/apollo';
 import { Module } from '@nestjs/common';
 import { GraphQLModule } from '@nestjs/graphql';
 import type { Response } from 'express';
-import { formatError } from '../errors/index.js';
+import { formatError } from '#common/errors/index.js';
 import { auth } from '#modules/auth/index.js';
 import type { GraphQLContext, GraphQLRequest, AuthUser, AuthSession } from './graphql-context.js';
 

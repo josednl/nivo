@@ -14,7 +14,3 @@ export class AuthGuard implements CanActivate {
     return true;
   }
 }
-
-export { AuthGuard as GqlAuthGuard };
-export { AuthGuard as GqlAuth };
-export { AuthGuard as AuthenticatedGuard };

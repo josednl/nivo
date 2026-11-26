@@ -1,8 +1,7 @@
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { UseGuards } from '@nestjs/common';
 import { AuthGuard, CurrentUser } from '#modules/auth/index.js';
-import type { AuthUser } from '#common/graphql/index.js';
-import { ZodValidationPipe } from '#common/graphql/index.js';
+import { ZodValidationPipe, type AuthUser } from '#common/graphql/index.js';
 import { GetProfileService } from '../application/get-profile.service.js';
 import { UpdateProfileService } from '../application/update-profile.service.js';
 import type { ProfileRow } from '../infrastructure/profiles.repository.js';
