@@ -34,7 +34,7 @@ rules about what a viewer may see, not just rows to list.
 | ---------------- | ------------------------------------------------- | ----------------------------------------------------------------------- |
 | `auth/`          | registration, login, session resolution           | Better Auth delegates persistence; the module wraps it. Owns the identity table (`user`), the only table another module may reference, through `auth/index.ts`. |
 | `users/`         | profile read and update                           | one row per user, no aggregate; `user_profiles` references the identity table in `auth/` with `ON DELETE CASCADE`. |
-| `posts/`         | post lifecycle and the feed queries               | largest module; six operations                                          |
+| `posts/`         | post lifecycle and the feed queries               | four operations shipped (create, read, update, delete); feed is a later roadmap item |
 | `follows/`       | the follow graph                                  | **full DDD tactical depth** — see [below](#depth-is-earned-not-uniform) |
 | `likes/`         | like, unlike, and the count on a post             | one row per (`user`, `post`)                                            |
 | `comments/`      | creating, listing, deleting comments on a post    | flat in v1; threading is deferred                                       |
@@ -292,19 +292,20 @@ same central place; they are not translated where they are thrown.
 1. **`presentation/` — validation.** The Zod schema in `presentation/` parses `id` before
    the resolver runs. A malformed id fails here as `VALIDATION_FAILED` and never reaches
    business logic.
-2. **The guard — authentication.** The session is resolved and the viewer identity attached
-   to the context. Absence is `UNAUTHENTICATED`.
-3. **`presentation/` — resolver.** Looks up nothing. Calls `GetPostService.getPost(id, viewer)`.
-4. **`application/` — use-case service.** The only layer holding a decision. Applies the
-   visibility rules, passes any transaction handle through, and throws `NotFoundError` or
-   `ForbiddenError`.
-5. **`infrastructure/` — repository.** Runs the Drizzle query and returns rows.
-6. **Back to `presentation/` — mapping.** The row is mapped to the GraphQL `Post` type,
-   resolving its author and counts by calling other modules through their `index.ts`.
+2. **`presentation/` — resolver.** Looks up nothing. Calls `GetPostService.get(id)` with no
+   viewer: reads are public in v1, so there is no guard on this operation.
+3. **`application/` — use-case service.** The only layer holding a decision. Throws
+   `NotFoundError` when the row is missing. No visibility rule applies in v1 (private
+   accounts are out of scope), so there is no `ForbiddenError` on read.
+4. **`infrastructure/` — repository.** Runs the Drizzle query and returns the row.
+5. **Back to `presentation/` — mapping.** The row is mapped to the GraphQL `Post` type.
 
 `domain/` is absent from this walkthrough because `getPost` has no pure rule to consult. On
-a call that does — `follows/` deciding whether an edge is legal — step 4 is preceded by a
+a call that does — `follows/` deciding whether an edge is legal — step 3 is preceded by a
 `domain/` call that takes plain data and returns a decision, with nothing else in scope.
+Mutating operations (`createPost`, `updatePost`, `deletePost`) carry an `AuthGuard` and
+check ownership in their service; `updatePost` and `deletePost` throw `ForbiddenError` for a
+non-author and `NotFoundError` for a missing row.
 
 ## Realtime boundary
 

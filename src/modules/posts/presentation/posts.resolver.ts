@@ -11,7 +11,12 @@ import { CreatePostService } from '../application/create-post.service.js';
 import { DeletePostService } from '../application/delete-post.service.js';
 import { GetPostService } from '../application/get-post.service.js';
 import { UpdatePostService } from '../application/update-post.service.js';
-import { CreatePostInput, PostType, UpdatePostInput } from './posts.types.js';
+import {
+  CreatePostInputType,
+  DeletePostResult,
+  PostType,
+  UpdatePostInputType,
+} from './posts.types.js';
 
 @Resolver(() => PostType)
 export class PostsResolver {
@@ -41,7 +46,7 @@ export class PostsResolver {
   @UseGuards(AuthGuard)
   async createPost(
     @CurrentUser() viewer: AuthUser,
-    @Args('input', new ZodValidationPipe(createPostSchema)) input: CreatePostInput,
+    @Args('input', new ZodValidationPipe(createPostSchema)) input: CreatePostInputType,
   ) {
     return this.toPostType(await this.createPostService.create(viewer, input));
   }
@@ -51,18 +56,20 @@ export class PostsResolver {
   async updatePost(
     @CurrentUser() viewer: AuthUser,
     @Args('id', new ZodValidationPipe(getPostSchema)) id: string,
-    @Args('input', new ZodValidationPipe(updatePostSchema)) input: UpdatePostInput,
+    @Args('input', new ZodValidationPipe(updatePostSchema)) input: UpdatePostInputType,
   ) {
     return this.toPostType(await this.updatePostService.update(viewer, id, input));
   }
 
-  @Mutation(() => Boolean, { name: 'deletePost' })
+  @Mutation(() => DeletePostResult, { name: 'deletePost' })
   @UseGuards(AuthGuard)
   async deletePost(
     @CurrentUser() viewer: AuthUser,
     @Args('id', new ZodValidationPipe(getPostSchema)) id: string,
   ) {
-    await this.deletePostService.delete(viewer, id);
-    return true;
+    const deletedId = await this.deletePostService.delete(viewer, id);
+    const result = new DeletePostResult();
+    result.id = deletedId;
+    return result;
   }
 }

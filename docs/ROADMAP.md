@@ -1,7 +1,7 @@
 # Roadmap — nivo
 
 > **Status:** Target roadmap  
-> **Last updated:** 2026-11-20
+> **Last updated:** 2026-11-23
 > **Scope:** Reference [docs/requirements/scope.md](requirements/scope.md) and [docs/architecture/overview.md](architecture/overview.md).
 > **Note:** This is a high-level guide. Follow [AGENTS.md](../AGENTS.md), [architecture/overview.md](architecture/overview.md) and [testing/plan.md](testing/plan.md) for detailed rules.
 

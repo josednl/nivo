@@ -53,12 +53,13 @@ Every module exposes a `compose.ts` that assembles it for tests, with optional o
 ```ts
 // src/modules/posts/compose.ts
 import { Test, type TestingModuleBuilder } from '@nestjs/testing';
+import { DatabaseModule } from '#common/database/index.js';
 import { PostsModule } from './posts.module.js';
 
 export function composePostsModule(
   configure: (builder: TestingModuleBuilder) => TestingModuleBuilder = (builder) => builder,
 ) {
-  return configure(Test.createTestingModule({ imports: [PostsModule] }));
+  return configure(Test.createTestingModule({ imports: [DatabaseModule, PostsModule] }));
 }
 ```
 
@@ -130,9 +131,9 @@ Verified against `package.json` on the date above.
 | `pnpm run test:watch`       | Unit tests in watch mode                    | Available                                 |
 | `pnpm run test:cov`         | Unit tests with V8 coverage                 | Available                                 |
 | `pnpm run test:debug`       | Vitest inspector, no parallelism            | Available                                 |
-| `pnpm run test:e2e`         | E2E tests, `vitest.config.e2e.ts`           | Available — auth and users profile flows covered |
+| `pnpm run test:e2e`         | E2E tests, `vitest.config.e2e.ts`           | Available — auth, users profile, and posts flows covered |
 | `pnpm run typecheck`        | Type check, `tsc --noEmit`                  | Available                                 |
-| `pnpm run test:integration` | Integration tests, `vitest.config.integration.ts` | Available — profile cascades, upsert, handle uniqueness |
+| `pnpm run test:integration` | Integration tests, `vitest.config.integration.ts` | Available — profile cascades, upsert, handle uniqueness; post cascade |
 | `pnpm run lint`             | `oxlint --type-aware src/ test/`            | Available                                 |
 | `pnpm run format`           | Prettier over `src/**/*.ts`, `test/**/*.ts` | Available — does not cover `docs/**/*.md` |
 

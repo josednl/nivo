@@ -3,7 +3,7 @@
 > guards, context, `me` query), and two domain modules: `users/` with profile read
 > (`profile(handle)`) and update (`updateProfile`), and `posts/` with create, read, update,
 > and delete of posts.
-> **Last updated:** 2026-11-20
+> **Last updated:** 2026-11-23
 
 # nivo
 

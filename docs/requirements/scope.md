@@ -50,6 +50,7 @@ are the parts most likely to drift between features.
 - A (`follower`, `following`) pair is unique — following twice is a no-op, not a duplicate row.
 - A user cannot follow themselves.
 - A (`User`, `Post`) pair can be liked at most once; liking twice is idempotent.
+- A user may like their own post (see Decisions).
 - A `Notification` is addressed to exactly one recipient, never to the actor who caused it.
 - Deleting a post deletes its dependent `Like` and `Comment` rows in the same operation.
 
@@ -100,15 +101,17 @@ Listed explicitly so that growth is a decision rather than an accident.
 | Account deletion                | Cascades, retention windows, and soft deletes are a separate design.        |
 | Private accounts / follow requests | v1 uses immediate follow; approval flows and visibility states are a v2 concern. |
 
+## Decisions
+
+Recorded here rather than as ADRs because each is reversible inside a single module.
+
+- **Self-like:** allowed. v1 has no roles or moderation, so like/unlike stays symmetric and needs no extra authorization branch. A user may like their own post. Revisit if gamification or moderation lands.
+- **Commenting on a post you cannot see:** returns `NOT_FOUND`, never `FORBIDDEN`, to avoid leaking the existence of the target. `FORBIDDEN` is reserved for ownership violations on visible resources. See [Error flow](../architecture/overview.md#error-flow).
+- **Comment list ordering:** oldest first (`createdAt` ascending, tie-break `id`); flat in v1. No "featured" or ranked ordering — ranking is out of scope.
+
 ## Open questions
 
-Real uncertainties, recorded here so they are not silently decided mid-feature. Each one
-should graduate to a decision — and to an ADR if it is expensive to reverse.
-
-- Should a user be allowed to like their own post?
-- Should commenting on a post you cannot see be a `NOT_FOUND` or a `FORBIDDEN`? Leaking
-  existence is the concern.
-- What is the ordering of a comment list — oldest first or newest first (or featured first)?
+None currently. New questions are added here until they graduate to a decision or an ADR.
 
 ## Related
 

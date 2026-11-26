@@ -28,7 +28,7 @@ export class PostsRepository {
     return rows[0];
   }
 
-  async update(id: string, patch: PostPatch, tx?: DbHandle): Promise<PostRow> {
+  async update(id: string, patch: PostPatch, tx?: DbHandle): Promise<PostRow | undefined> {
     const rows = await this.connection(tx)
       .update(posts)
       .set(patch)

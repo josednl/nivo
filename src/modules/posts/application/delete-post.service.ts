@@ -11,7 +11,7 @@ export interface DeletePostViewer {
 export class DeletePostService {
   constructor(private readonly repository: PostsRepository) {}
 
-  async delete(viewer: DeletePostViewer, id: string): Promise<void> {
+  async delete(viewer: DeletePostViewer, id: string): Promise<string> {
     const existing = await this.repository.findById(id);
     if (!existing) {
       throw new NotFoundError('Post not found', { id });
@@ -20,5 +20,6 @@ export class DeletePostService {
       throw new ForbiddenError('Only the author can delete this post', { id });
     }
     await this.repository.delete(id);
+    return id;
   }
 }

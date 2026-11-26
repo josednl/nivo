@@ -31,6 +31,10 @@ export class UpdatePostService {
       return existing;
     }
 
-    return this.repository.update(id, patch);
+    const updated = await this.repository.update(id, patch);
+    if (!updated) {
+      throw new NotFoundError('Post not found', { id });
+    }
+    return updated;
   }
 }

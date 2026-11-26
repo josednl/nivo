@@ -45,6 +45,40 @@ describe('UpdatePostService', () => {
     expect(update).toHaveBeenCalledWith('p1', { content: 'new' });
   });
 
+  it('does not call repository.update when the post does not exist', async () => {
+    const findById = vi.fn().mockResolvedValue(undefined);
+    const update = vi.fn();
+    const repository = { findById, update } as unknown as PostsRepository;
+    const service = new UpdatePostService(repository);
+
+    await expect(
+      service.update({ id: 'u1', name: 'Ada' }, 'missing', { content: 'new' }),
+    ).rejects.toBeInstanceOf(NotFoundError);
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it('does not call repository.update when the viewer is not the author', async () => {
+    const findById = vi.fn().mockResolvedValue(existing);
+    const update = vi.fn();
+    const repository = { findById, update } as unknown as PostsRepository;
+    const service = new UpdatePostService(repository);
+
+    await expect(
+      service.update({ id: 'u2', name: 'Bob' }, 'p1', { content: 'new' }),
+    ).rejects.toBeInstanceOf(ForbiddenError);
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it('throws NotFoundError when the update lands no row', async () => {
+    const findById = vi.fn().mockResolvedValue(existing);
+    const update = vi.fn().mockResolvedValue(undefined);
+    const repository = { findById, update } as unknown as PostsRepository;
+    const service = new UpdatePostService(repository);
+
+    await expect(
+      service.update({ id: 'u1', name: 'Ada' }, 'p1', { content: 'new' }),
+    ).rejects.toBeInstanceOf(NotFoundError);
+  });
   it('returns the existing post when the patch is empty', async () => {
     const findById = vi.fn().mockResolvedValue(existing);
     const update = vi.fn();

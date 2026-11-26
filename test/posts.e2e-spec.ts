@@ -23,8 +23,11 @@ describe('posts e2e', () => {
   async function signUp(email: string, name: string) {
     const response = await request(app.getHttpServer())
       .post('/api/auth/sign-up/email')
-      .send({ email, password: 'password123', name });
-    return getCookieHeader(response.headers['set-cookie'] as string | string[]);
+      .send({ email, password: 'password123', name })
+      .expect(200);
+    const cookie = getCookieHeader(response.headers['set-cookie'] as string | string[]);
+    expect(cookie).toBeTruthy();
+    return cookie;
   }
 
   it('publishes, reads, updates, and deletes a post', async () => {
@@ -71,10 +74,10 @@ describe('posts e2e', () => {
     const deleteResponse = await request(app.getHttpServer())
       .post('/graphql')
       .set('Cookie', ownerCookie)
-      .send({ query: `mutation { deletePost(id: "${postId}") }` });
+      .send({ query: `mutation { deletePost(id: "${postId}") { id } }` });
 
     expect(deleteResponse.body.errors).toBeUndefined();
-    expect(deleteResponse.body.data.deletePost).toBe(true);
+    expect(deleteResponse.body.data.deletePost.id).toBe(postId);
 
     const missingResponse = await request(app.getHttpServer())
       .post('/graphql')
@@ -87,6 +90,22 @@ describe('posts e2e', () => {
     const response = await request(app.getHttpServer())
       .post('/graphql')
       .send({ query: 'mutation { createPost(input: { content: "hello" }) { id } }' });
+
+    expect(response.body.errors?.[0]?.extensions?.code).toBe('UNAUTHENTICATED');
+  });
+
+  it('requires authentication to update', async () => {
+    const response = await request(app.getHttpServer())
+      .post('/graphql')
+      .send({ query: 'mutation { updatePost(id: "missing", input: { content: "x" }) { id } }' });
+
+    expect(response.body.errors?.[0]?.extensions?.code).toBe('UNAUTHENTICATED');
+  });
+
+  it('requires authentication to delete', async () => {
+    const response = await request(app.getHttpServer())
+      .post('/graphql')
+      .send({ query: 'mutation { deletePost(id: "missing") { id } }' });
 
     expect(response.body.errors?.[0]?.extensions?.code).toBe('UNAUTHENTICATED');
   });

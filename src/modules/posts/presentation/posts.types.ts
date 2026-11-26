@@ -19,19 +19,19 @@ export class PostType {
 }
 
 @InputType('CreatePostInput')
-export class CreatePostInput {
+export class CreatePostInputType {
   @Field()
   content!: string;
 }
 
 @InputType('UpdatePostInput')
-export class UpdatePostInput {
+export class UpdatePostInputType {
   @Field({ nullable: true })
   content?: string;
 }
 
 @ObjectType('DeletePostResult')
 export class DeletePostResult {
-  @Field()
+  @Field(() => ID)
   id!: string;
 }

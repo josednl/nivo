@@ -21,5 +21,6 @@ describe('CreatePostService', () => {
     expect(insert).toHaveBeenCalledWith(
       expect.objectContaining({ authorId: 'u1', content: 'hello' }),
     );
+    expect(insert.mock.calls[0][0].id).toBeTruthy();
   });
 });
