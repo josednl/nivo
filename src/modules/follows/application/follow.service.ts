@@ -1,0 +1,51 @@
+import { Injectable } from '@nestjs/common';
+import { isUniqueViolation } from '#common/errors/index.js';
+import { FollowsRepository } from '../infrastructure/follows.repository.js';
+
+export interface FollowInput {
+  followingId: string;
+}
+
+export interface FollowViewer {
+  id: string;
+}
+
+@Injectable()
+export class FollowService {
+  constructor(private readonly repository: FollowsRepository) {}
+
+  async follow(viewer: FollowViewer, input: FollowInput) {
+    const followerId = viewer.id;
+    const followingId = input.followingId;
+
+    const existing = await this.repository.findByPair(followerId, followingId);
+    if (existing) {
+      return existing;
+    }
+
+    try {
+      return await this.repository.insert(followerId, followingId);
+    } catch (error) {
+      if (isUniqueViolation(error)) {
+        const winner = await this.repository.findByPair(followerId, followingId);
+        if (winner) {
+          return winner;
+        }
+      }
+      throw error;
+    }
+  }
+
+  async unfollow(viewer: FollowViewer, input: FollowInput) {
+    await this.repository.deleteByPair(viewer.id, input.followingId);
+    return { followerId: viewer.id, followingId: input.followingId };
+  }
+
+  async listFollowers(followingId: string, offset: number, limit: number) {
+    return this.repository.listFollowers(followingId, offset, limit);
+  }
+
+  async listFollowing(followerId: string, offset: number, limit: number) {
+    return this.repository.listFollowing(followerId, offset, limit);
+  }
+}

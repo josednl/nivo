@@ -5,9 +5,17 @@ import { GraphqlConfigModule } from '#common/graphql/index.js';
 import { AuthModule } from '#modules/auth/index.js';
 import { UsersModule } from '#modules/users/index.js';
 import { PostsModule } from '#modules/posts/index.js';
+import { FollowsModule } from '#modules/follows/index.js';
 
 @Module({
-  imports: [DatabaseModule, GraphqlConfigModule, AuthModule, UsersModule, PostsModule],
+  imports: [
+    DatabaseModule,
+    GraphqlConfigModule,
+    AuthModule,
+    UsersModule,
+    PostsModule,
+    FollowsModule,
+  ],
   controllers: [AppController],
   providers: [],
 })

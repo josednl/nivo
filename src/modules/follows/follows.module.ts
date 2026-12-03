@@ -1,0 +1,12 @@
+import { Module } from '@nestjs/common';
+import { AuthModule } from '#modules/auth/index.js';
+import { FollowsRepository } from './infrastructure/follows.repository.js';
+import { FollowService } from './application/follow.service.js';
+import { FollowsResolver } from './presentation/follows.resolver.js';
+
+@Module({
+  imports: [AuthModule],
+  providers: [FollowsRepository, FollowService, FollowsResolver],
+  exports: [FollowService, FollowsResolver],
+})
+export class FollowsModule {}
