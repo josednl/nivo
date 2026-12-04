@@ -1,8 +1,8 @@
-> **Status:** Target — two domain modules exist: `users/` (profile read and update) and `posts/`
-> (create, read, update, and delete). The rest of `src/` contains common infrastructure
-> (database, errors, GraphQL), the health controller, and the Better Auth integration
-> (persistence, guards, context, `me` query).
-> **Last updated:** 2026-11-23
+> **Status:** Target — three domain modules exist: `users/` (profile read and update),
+> `posts/` (create, read, update, and delete), and `follows/` (follow/unfollow graph).
+> The rest of `src/` contains common infrastructure (database, errors, GraphQL), the health
+> controller, and the Better Auth integration (persistence, guards, context, `me` query).
+> **Last updated:** 2026-12-03
 
 # Architecture overview
 
@@ -35,7 +35,7 @@ rules about what a viewer may see, not just rows to list.
 | `auth/`          | registration, login, session resolution           | Better Auth delegates persistence; the module wraps it. Owns the identity table (`user`), the only table another module may reference, through `auth/index.ts`. |
 | `users/`         | profile read and update                           | one row per user, no aggregate; `user_profiles` references the identity table in `auth/` with `ON DELETE CASCADE`. |
 | `posts/`         | post lifecycle and the feed queries               | four operations shipped (create, read, update, delete); feed is a later roadmap item |
-| `follows/`       | the follow graph                                  | **full DDD tactical depth** — see [below](#depth-is-earned-not-uniform) |
+| `follows/`       | the follow graph                                  | flat layout; `domain/errors/self-follow.error.ts` for the self-follow rule; SQL constraints (PK, FKs with `ON DELETE CASCADE`, CHECK) enforce the remaining invariants |
 | `likes/`         | like, unlike, and the count on a post             | one row per (`user`, `post`)                                            |
 | `comments/`      | creating, listing, deleting comments on a post    | flat in v1; threading is deferred                                       |
 | `notifications/` | notification records, unread counts, mark-as-read | driven by `follows/`, `likes/`, and `comments/`                        |
@@ -181,31 +181,26 @@ protect:
 ```
 src/modules/follows/
   domain/
-    entities/follow.entity.ts
-    value-objects/follow-edge.ts
     errors/self-follow.error.ts
-  application/follow-user.service.ts
+  application/follow.service.ts
   infrastructure/
-    persistence/follows.repository.ts
-    persistence/follows.schema.ts
+    follows.repository.ts
+    follows.schema.ts
   presentation/follows.resolver.ts
   follows.module.ts
   index.ts
   compose.ts
 ```
 
-`follows/` carries it because a follow edge is unique per (`follower`, `following`) pair and
-a user cannot follow themselves — invariants a single row cannot protect. It is the only
-module that does today, and it is the repository's worked example of the pattern.
-
-Until a module has such an invariant, it stays flat. The asymmetry is intentional; if it
-starts to look like an inconsistency to tidy away, this rule is what says otherwise.
-
-**Uniform where the answer needs no judgment, earned where it does.** Service granularity
-is uniform across all eight modules because there is one right answer and it costs nothing
-to follow. Folder depth is per-module because it depends on whether an invariant exists.
-A codebase that is uniform everywhere is lazy, and one that varies without a reason is
-inconsistent; the reason is what makes it readable.
+`follows/` is flat today: the only domain rule is "a user cannot follow themselves," which
+lives in `domain/errors/self-follow.error.ts`. The remaining invariants — a unique
+(`follower`, `following`) pair, cascades on both sides, and the self-follow prohibition —
+are enforced by SQL constraints (primary key, foreign keys with `ON DELETE CASCADE`, and a
+`CHECK (follower_id <> following_id)` constraint). The full tactical layout
+(`domain/entities/`, `domain/value-objects/`, multiple application services) is the
+promotion target: it is earned when `follows/` gains an aggregate-level invariant that a
+single rule or SQL constraint cannot protect. Until then, the flat structure is the
+intended architectural form, and the asymmetry is deliberate.
 
 ## Module boundaries
 

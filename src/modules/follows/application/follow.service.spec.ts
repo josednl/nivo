@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { FollowRow } from '../infrastructure/follows.repository.js';
 import { FollowsRepository } from '../infrastructure/follows.repository.js';
 import { FollowService } from './follow.service.js';
+import { SelfFollowError } from '../domain/errors/self-follow.error.js';
 
 const now = new Date();
 const edge: FollowRow = { followerId: 'me', followingId: 'her', createdAt: now };
@@ -62,6 +63,17 @@ describe('FollowService', () => {
 
     expect(result).toEqual({ followerId: 'me', followingId: 'her' });
     expect(repository.deleteByPair).toHaveBeenCalledWith('me', 'her');
+  });
+
+  it('follow rejects self-follow', async () => {
+    const repository = buildRepository();
+    const service = new FollowService(repository);
+
+    await expect(service.follow({ id: 'me' }, { followingId: 'me' })).rejects.toThrow(
+      SelfFollowError,
+    );
+    expect(repository.findByPair).not.toHaveBeenCalled();
+    expect(repository.insert).not.toHaveBeenCalled();
   });
 
   it('followerId always comes from the viewer, never the input', async () => {

@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { SelfFollowError } from '../domain/errors/self-follow.error.js';
 import { isUniqueViolation } from '#common/errors/index.js';
 import { FollowsRepository } from '../infrastructure/follows.repository.js';
 
@@ -17,6 +18,10 @@ export class FollowService {
   async follow(viewer: FollowViewer, input: FollowInput) {
     const followerId = viewer.id;
     const followingId = input.followingId;
+
+    if (followerId === followingId) {
+      throw new SelfFollowError(followerId, followingId);
+    }
 
     const existing = await this.repository.findByPair(followerId, followingId);
     if (existing) {

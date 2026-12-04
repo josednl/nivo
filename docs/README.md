@@ -1,9 +1,10 @@
-> **Status:** Accurate as of 2026-11-23. The project has a NestJS scaffold with GraphQL/Apollo,
+> **Status:** Accurate as of 2026-12-03. The project has a NestJS scaffold with GraphQL/Apollo,
 > centralized error mapping, database wiring, the Better Auth integration (persistence,
-> guards, context, `me` query), and two domain modules: `users/` with profile read
-> (`profile(handle)`) and update (`updateProfile`), and `posts/` with create, read, update,
-> and delete of posts.
-> **Last updated:** 2026-11-23
+> guards, context, `me` query), and three domain modules: `users/` with profile read
+> (`profile(handle)`) and update (`updateProfile`), `posts/` with create, read, update,
+> and delete of posts, and `follows/` with follow/unfollow and public follower/following
+> lists (migration `0003_friendly_kree`, self-follow guard + DB CHECK, integration tests).
+> **Last updated:** 2026-12-03
 
 # nivo
 

@@ -57,11 +57,18 @@ depth depends on whether a module has an invariant to protect, so it is decided 
 A codebase that is uniform everywhere is lazy, and one that varies without a reason is
 inconsistent; only the reason makes it readable.
 
-**Depth is asymmetric, on purpose.** `follows/` carries the full DDD tactical layout
-(`domain/entities/`, `domain/value-objects/`, `domain/errors/`) because it is the only
-module with an invariant an aggregate must protect: a follow edge is unique per pair, and a
-user cannot follow themselves. Every other module uses the four base folders with no
-sub-folders.
+**Depth is asymmetric, on purpose.** `follows/` is the one module with a domain rule
+(a user cannot follow themselves) captured in `domain/errors/self-follow.error.ts`, but
+it otherwise stays flat: `application/follow.service.ts` holds all four operations, and
+the remaining invariants (unique (`follower`, `following`) pair, cascades on both sides,
+self-follow prohibition) are enforced by SQL constraints (primary key, foreign keys with
+`ON DELETE CASCADE`, and a `CHECK (follower_id <> following_id)` constraint). Every
+other module uses the four base folders with no sub-folders.
+
+The full tactical layout (`domain/entities/`, `domain/value-objects/`, multiple
+application services) is the promotion target for `follows/`; it is earned when a new
+aggregate-level invariant appears that a single rule or SQL constraint cannot protect.
+Until then, the flat structure is the intended architectural form.
 
 **Where the entry points live.** NestJS has three decorators that start a class, and this
 architecture uses two of them inside a module and one outside it. `@Resolver()` and
@@ -106,14 +113,16 @@ without a bound is a codebase full of ports nothing needs.
 ### DDD tactical uniformly across all modules — rejected as ceremony without aggregates
 
 Applying the full layout to all eight modules produces 88 directories — more than the
-application itself will have files. Critically, only one module has an aggregate invariant
-today; a value object is only meaningful once there is an invariant it protects, so the
-other modules' `value-objects/` folders would have started empty.
+application itself will have files. Critically, no module has an aggregate invariant today
+that justifies the full layout; `follows/` has a single self-follow rule plus SQL
+constraints, which a flat structure plus `domain/errors/` handles adequately. A value
+object is only meaningful once there is an invariant it protects, so empty
+`value-objects/` folders would add ceremony without value.
 
 The learning argument for DDD tactical is real and was not dismissed. It is met differently:
-one worked example, in the one module that justifies it, plus a promotion rule for the rest.
-Learning an aggregate from a folder layout teaches the structure; learning it from an
-invariant teaches the concept.
+one worked example rule, in the one module that has it (`follows/` self-follow), plus a
+promotion rule for the rest. Learning an aggregate from a folder layout teaches the
+structure; learning it from an invariant teaches the concept.
 
 ## Consequences
 

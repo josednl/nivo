@@ -4,6 +4,7 @@ import type { GraphQLFormattedError } from 'graphql';
 import { ZodError } from 'zod';
 import { AppError, type ErrorCode } from './app-error.js';
 import { isUniqueViolation } from './unique-violation.js';
+import { isCheckViolation } from './check-violation.js';
 
 const logger = new Logger('GraphQLFormatError');
 
@@ -74,6 +75,10 @@ export function formatError(
 
   if (isUniqueViolation(originalError)) {
     return toFormattedError(formattedError, 'CONFLICT', 'Conflict');
+  }
+
+  if (isCheckViolation(originalError)) {
+    return toFormattedError(formattedError, 'VALIDATION_FAILED', 'Validation failed');
   }
 
   logger.error(

@@ -101,6 +101,10 @@ were, production code could import the test assembler.
 **Integration tests** earn their cost when the behaviour lives in SQL, not in TypeScript:
 cascading deletes, unique constraint violations, transaction rollback, and index-dependent
 query plans. A query that a service test would mock away needs a real database behind it.
+The `follows/` integration spec covers the `follows` table invariants directly in SQL:
+PK uniqueness (23505), `ON DELETE CASCADE` on both `follower_id` and `following_id`, and
+the self-edge CHECK (23514). A unit service spec co-located with `follow.service.ts`
+covers the self-follow guard.
 
 **E2E tests** are reserved for critical flows — registration and login, publishing a post,
 and the follow edge appearing in a feed. A handful of them, running the real schema.
@@ -133,7 +137,7 @@ Verified against `package.json` on the date above.
 | `pnpm run test:debug`       | Vitest inspector, no parallelism            | Available                                 |
 | `pnpm run test:e2e`         | E2E tests, `vitest.config.e2e.ts`           | Available — auth, users profile, and posts flows covered |
 | `pnpm run typecheck`        | Type check, `tsc --noEmit`                  | Available                                 |
-| `pnpm run test:integration` | Integration tests, `vitest.config.integration.ts` | Available — profile cascades, upsert, handle uniqueness; post cascade |
+| `pnpm run test:integration` | Integration tests, `vitest.config.integration.ts` | Available — profile cascades, upsert, handle uniqueness; post cascade; follows PK uniqueness, follower/following cascades, and self-edge (23514) |
 | `pnpm run lint`             | `oxlint --type-aware src/ test/`            | Available                                 |
 | `pnpm run format`           | Prettier over `src/**/*.ts`, `test/**/*.ts` | Available — does not cover `docs/**/*.md` |
 

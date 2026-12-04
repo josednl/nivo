@@ -83,6 +83,21 @@ describe('formatError', () => {
     expect(result.message).not.toContain('INSERT');
   });
 
+  it('maps a database check violation to VALIDATION_FAILED', () => {
+    const cause = Object.assign(new Error('violates check constraint'), {
+      name: 'PostgresError',
+      code: '23514',
+    });
+    const queryError = Object.assign(new Error('Failed query: INSERT INTO "follows"'), {
+      cause,
+    });
+
+    const result = formatError(formattedError, wrap(queryError));
+
+    expect(result.extensions?.code).toBe('VALIDATION_FAILED');
+    expect(result.message).not.toContain('INSERT');
+  });
+
   it('finds a unique violation behind nested causes', () => {
     const cause = Object.assign(new Error('duplicate key'), {
       name: 'PostgresError',

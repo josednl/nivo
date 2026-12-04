@@ -1,6 +1,8 @@
 import { composeFollowsModule } from '#modules/follows/compose.js';
 import { db } from '#common/database/index.js';
+import { eq } from 'drizzle-orm';
 import { user } from '#modules/auth/index.js';
+import { follows } from '#modules/follows/infrastructure/follows.schema.js';
 import { FollowService } from '#modules/follows/index.js';
 
 describe('follows integration', () => {
@@ -79,5 +81,55 @@ describe('follows integration', () => {
 
     const all = await followService.listFollowing('alice', 0, 100);
     expect(all).toHaveLength(3);
+  });
+
+  it('rejects a duplicate (follower, following) pair inserted directly in SQL', async () => {
+    await seed(['alice', 'bob']);
+
+    await db.insert(follows).values({ followerId: 'alice', followingId: 'bob' });
+
+    await expect(
+      db.insert(follows).values({ followerId: 'alice', followingId: 'bob' }),
+    ).rejects.toMatchObject({ cause: { code: '23505' } });
+  });
+
+  it('cascades deletes when the follower user is removed', async () => {
+    await seed(['alice', 'bob']);
+    await followService.follow({ id: 'alice' }, { followingId: 'bob' });
+
+    await db.delete(user).where(eq(user.id, 'alice'));
+
+    const rows = await db.select().from(follows);
+    expect(rows).toHaveLength(0);
+
+    const following = await followService.listFollowing('alice', 0, 20);
+    expect(following).toHaveLength(0);
+
+    const followers = await followService.listFollowers('bob', 0, 20);
+    expect(followers).toHaveLength(0);
+  });
+
+  it('cascades deletes when the following user is removed', async () => {
+    await seed(['alice', 'bob']);
+    await followService.follow({ id: 'alice' }, { followingId: 'bob' });
+
+    await db.delete(user).where(eq(user.id, 'bob'));
+
+    const rows = await db.select().from(follows);
+    expect(rows).toHaveLength(0);
+
+    const following = await followService.listFollowing('alice', 0, 20);
+    expect(following).toHaveLength(0);
+
+    const followers = await followService.listFollowers('bob', 0, 20);
+    expect(followers).toHaveLength(0);
+  });
+
+  it('rejects a self-edge inserted directly in SQL', async () => {
+    await seed(['alice']);
+
+    await expect(
+      db.insert(follows).values({ followerId: 'alice', followingId: 'alice' }),
+    ).rejects.toMatchObject({ cause: { code: '23514' } });
   });
 });
