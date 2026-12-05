@@ -29,6 +29,13 @@
       "when": 1796258220382,
       "tag": "0003_friendly_kree",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796433454120,
+      "tag": "0004_striped_crystal",
+      "breakpoints": true
     }
   ]
 }
