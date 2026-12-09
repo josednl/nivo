@@ -53,4 +53,8 @@ export class FollowService {
   async listFollowing(followerId: string, offset: number, limit: number) {
     return this.repository.listFollowing(followerId, offset, limit);
   }
+
+  async listFollowingIds(followerId: string) {
+    return this.repository.listFollowingIds(followerId);
+  }
 }

@@ -1,4 +1,4 @@
-import { Field, ID, InputType, ObjectType } from '@nestjs/graphql';
+import { ArgsType, Field, ID, Int, InputType, ObjectType } from '@nestjs/graphql';
 
 @ObjectType('Post')
 export class PostType {
@@ -34,4 +34,13 @@ export class UpdatePostInputType {
 export class DeletePostResult {
   @Field(() => ID)
   id!: string;
+}
+
+@ArgsType()
+export class FeedArgs {
+  @Field(() => Int, { nullable: true })
+  offset?: number;
+
+  @Field(() => Int, { nullable: true })
+  limit?: number;
 }

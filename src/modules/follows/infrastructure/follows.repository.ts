@@ -43,6 +43,14 @@ export class FollowsRepository {
       .where(and(eq(follows.followerId, followerId), eq(follows.followingId, followingId)));
   }
 
+  async listFollowingIds(followerId: string, tx?: DbHandle): Promise<string[]> {
+    const rows = await this.connection(tx)
+      .select({ id: follows.followingId })
+      .from(follows)
+      .where(eq(follows.followerId, followerId));
+    return rows.map((row) => row.id);
+  }
+
   async listFollowers(
     followingId: string,
     offset: number,

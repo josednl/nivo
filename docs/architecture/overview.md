@@ -1,8 +1,8 @@
 > **Status:** Target — three domain modules exist: `users/` (profile read and update),
-> `posts/` (create, read, update, and delete), and `follows/` (follow/unfollow graph).
+> `posts/` (create, read, update, delete, and feed), and `follows/` (follow/unfollow graph).
 > The rest of `src/` contains common infrastructure (database, errors, GraphQL), the health
 > controller, and the Better Auth integration (persistence, guards, context, `me` query).
-> **Last updated:** 2026-12-03
+> **Last updated:** 2026-12-09
 
 # Architecture overview
 
@@ -34,7 +34,7 @@ rules about what a viewer may see, not just rows to list.
 | ---------------- | ------------------------------------------------- | ----------------------------------------------------------------------- |
 | `auth/`          | registration, login, session resolution           | Better Auth delegates persistence; the module wraps it. Owns the identity table (`user`), the only table another module may reference, through `auth/index.ts`. |
 | `users/`         | profile read and update                           | one row per user, no aggregate; `user_profiles` references the identity table in `auth/` with `ON DELETE CASCADE`. |
-| `posts/`         | post lifecycle and the feed queries               | four operations shipped (create, read, update, delete); feed is a later roadmap item |
+| `posts/`         | post lifecycle and the feed queries               | five operations shipped (create, read, update, delete, feed); feed asks `follows/` for the viewer's followed author IDs via `index.ts` (cross-module read), then queries its own `posts` table |
 | `follows/`       | the follow graph                                  | flat layout; `domain/errors/self-follow.error.ts` for the self-follow rule; SQL constraints (PK, FKs with `ON DELETE CASCADE`, CHECK) enforce the remaining invariants |
 | `likes/`         | like, unlike, and the count on a post             | one row per (`user`, `post`)                                            |
 | `comments/`      | creating, listing, deleting comments on a post    | flat in v1; threading is deferred                                       |
@@ -228,6 +228,13 @@ resolver
 Every repository signature takes an **optional transaction handle**. Called with one, it
 joins the caller's transaction; called without one, it opens its own. The orchestrating
 module commits. All of it succeeds or none of it does.
+
+**Cross-module reads** follow the same boundary: they call the other module's exported
+service and nothing else. The `feed` query in `posts/` asks `follows/` for the viewer's
+followed author IDs through `follows/index.ts`, then queries its own `posts` table. No
+module reaches into another module's repository or tables. Reads are not wrapped in the
+triggering module's transaction; if a feed needs to read and write together, the write
+module opens the transaction and the read joins it.
 
 ## Modules in one process
 
