@@ -58,7 +58,7 @@ Update any document the change invalidates, in the same commit as the code.
 **Modular monolith, modules organized by domain, four-layer hexagonal-lite split.** One deployable, one module per business domain, and a bounded form of the ports-and-adapters pattern.
 
 - **One use case, one service, one file.** A service never accumulates unrelated operations, and no second layer goes between the resolver and the work.
-- **A module imports only another module's `index.ts`** — never its repository, never its tables. `index.ts` declares the public API.
+- **A module imports only another module's `index.ts`** — never its repository. Another module's table may be imported through its `index.ts` only to declare a foreign key or cascade; it is never queried or written from outside the module. `index.ts` declares the public API.
 - **Cross-module writes share one Drizzle transaction**, opened and committed by the module that owns the user-facing operation.
 - Keep business logic out of resolvers and gateways; Drizzle access belongs in `infrastructure/`; Zod schemas live in `presentation/`.
 - **REST is the health check only**; a domain operation is GraphQL.

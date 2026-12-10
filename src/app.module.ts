@@ -6,6 +6,7 @@ import { AuthModule } from '#modules/auth/index.js';
 import { UsersModule } from '#modules/users/index.js';
 import { PostsModule } from '#modules/posts/index.js';
 import { FollowsModule } from '#modules/follows/index.js';
+import { LikesModule } from '#modules/likes/index.js';
 
 @Module({
   imports: [
@@ -15,6 +16,7 @@ import { FollowsModule } from '#modules/follows/index.js';
     UsersModule,
     PostsModule,
     FollowsModule,
+    LikesModule,
   ],
   controllers: [AppController],
   providers: [],

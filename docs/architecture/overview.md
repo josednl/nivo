@@ -1,5 +1,6 @@
-> **Status:** Target — three domain modules exist: `users/` (profile read and update),
-> `posts/` (create, read, update, delete, and feed), and `follows/` (follow/unfollow graph).
+> **Status:** Target — four domain modules exist: `users/` (profile read and update),
+> `posts/` (create, read, update, delete, and feed), `follows/` (follow/unfollow graph), and
+> `likes/` (like/unlike and the count on a post).
 > The rest of `src/` contains common infrastructure (database, errors, GraphQL), the health
 > controller, and the Better Auth integration (persistence, guards, context, `me` query).
 > **Last updated:** 2026-12-09
@@ -32,9 +33,9 @@ rules about what a viewer may see, not just rows to list.
 
 | Module           | Owns                                              | Shape                                                                   |
 | ---------------- | ------------------------------------------------- | ----------------------------------------------------------------------- |
-| `auth/`          | registration, login, session resolution           | Better Auth delegates persistence; the module wraps it. Owns the identity table (`user`), the only table another module may reference, through `auth/index.ts`. |
+| `auth/`          | registration, login, session resolution           | Better Auth delegates persistence; the module wraps it. Owns the identity table (`user`), one of the owner tables another module may reference (with `posts.posts` being the other), through its `index.ts`. |
 | `users/`         | profile read and update                           | one row per user, no aggregate; `user_profiles` references the identity table in `auth/` with `ON DELETE CASCADE`. |
-| `posts/`         | post lifecycle and the feed queries               | five operations shipped (create, read, update, delete, feed); feed asks `follows/` for the viewer's followed author IDs via `index.ts` (cross-module read), then queries its own `posts` table |
+| `posts/`         | post lifecycle and the feed queries               | five operations shipped (create, read, update, delete, feed); feed asks `follows/` for the viewer's followed author IDs via `index.ts` (cross-module read), then queries its own `posts` table; exports its `posts` table through `index.ts` so dependent modules (`likes/`, `comments/`) can declare foreign keys with cascade |
 | `follows/`       | the follow graph                                  | flat layout; `domain/errors/self-follow.error.ts` for the self-follow rule; SQL constraints (PK, FKs with `ON DELETE CASCADE`, CHECK) enforce the remaining invariants |
 | `likes/`         | like, unlike, and the count on a post             | one row per (`user`, `post`)                                            |
 | `comments/`      | creating, listing, deleting comments on a post    | flat in v1; threading is deferred                                       |
@@ -236,6 +237,12 @@ module reaches into another module's repository or tables. Reads are not wrapped
 triggering module's transaction; if a feed needs to read and write together, the write
 module opens the transaction and the read joins it.
 
+**Cross-module foreign keys.** A dependent table (`likes`, `comments`) may reference an owner
+table (`user` in `auth/`, `posts` in `posts/`) solely to declare a foreign key with cascade,
+imported through the owner module's `index.ts`. This is the only table-level coupling allowed
+and is used to enforce invariants (for example, deleting a post cascades its likes). No module
+queries or writes another module's table outside its own services.
+
 ## Modules in one process
 
 A modular monolith is one deployable and one address space. That is a permission, not a
@@ -274,7 +281,9 @@ the transport layer.
 | anything else     | `INTERNAL_ERROR`    | 500                     |
 
 Database unique violations (Postgres `23505`) are mapped to `CONFLICT` in the same place,
-including races that bypass a service-level pre-check. Unrecognized exceptions are logged
+including races that bypass a service-level pre-check. Foreign key violations (Postgres
+`23503`) are mapped to `NOT_FOUND`, since the only client-supplied foreign key references a
+target post. Unrecognized exceptions are logged
 internally and returned to the client as a generic `INTERNAL_ERROR`. Stack traces and internal
 messages never cross the boundary. Resolvers contain no `try`/`catch` for error translation —
 that is `formatError`'s job alone.

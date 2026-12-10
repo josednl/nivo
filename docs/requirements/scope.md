@@ -1,8 +1,8 @@
 > **Status:** Target — domain code now exists for `users/` (profile read and update),
 > `posts/` (create, read, update, delete, and feed), `follows/` (follow/unfollow graph and
-> public follower/following lists). The rest of `src/` contains common infrastructure
-> (database, errors, GraphQL), the health controller, and the Better Auth integration
-> (persistence, guards, context, `me` query).
+> public follower/following lists), and `likes/` (like/unlike and the count on a post). The rest
+> of `src/` contains common infrastructure (database, errors, GraphQL), the health controller,
+> and the Better Auth integration (persistence, guards, context, `me` query).
 > **Last updated:** 2026-12-09
 
 # Scope — nivo v1
@@ -108,6 +108,8 @@ Recorded here rather than as ADRs because each is reversible inside a single mod
 
 - **Self-like:** allowed. v1 has no roles or moderation, so like/unlike stays symmetric and needs no extra authorization branch. A user may like their own post. Revisit if gamification or moderation lands.
 - **Commenting on a post you cannot see:** returns `NOT_FOUND`, never `FORBIDDEN`, to avoid leaking the existence of the target. `FORBIDDEN` is reserved for ownership violations on visible resources. See [Error flow](../architecture/overview.md#error-flow).
+- **Liking a post you cannot see:** returns `NOT_FOUND`, never `FORBIDDEN`, to avoid leaking the existence of the target.
+- **Like count:** exposed as `Post.likeCount` on the post and returned by the `like`/`unlike` mutations.
 - **Comment list ordering:** oldest first (`createdAt` ascending, tie-break `id`); flat in v1. No "featured" or ranked ordering — ranking is out of scope.
 - **Feed ordering:** reverse chronological (`createdAt` descending, tie-break `id` descending), simple offset/limit only. No ranking, no personalization, no cursor pagination.
 

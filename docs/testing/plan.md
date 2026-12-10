@@ -1,6 +1,6 @@
 > **Status:** Conventions fixed. GraphQL error mapping is unit-tested. Unit, integration, and e2e
 > suites are separated; the auth registration/login flow, the users profile flow, the posts
-> CRUD flow, and the feed flow have e2e coverage against a dedicated test database.
+> CRUD flow, the feed flow, and the like/unlike flow have e2e coverage against a dedicated test database.
 > Integration specs exist for profile cascades, upsert, handle uniqueness, post cascade,
 > follows PK uniqueness, follower/following cascades, self-edge (23514), and feed ordering
 > and pagination.
@@ -137,9 +137,9 @@ Verified against `package.json` on the date above.
 | `pnpm run test:watch`       | Unit tests in watch mode                    | Available                                 |
 | `pnpm run test:cov`         | Unit tests with V8 coverage                 | Available                                 |
 | `pnpm run test:debug`       | Vitest inspector, no parallelism            | Available                                 |
-| `pnpm run test:e2e`         | E2E tests, `vitest.config.e2e.ts`           | Available — auth, users profile, posts, follows, and feed flows covered |
+| `pnpm run test:e2e`         | E2E tests, `vitest.config.e2e.ts`           | Available — auth, users profile, posts, follows, feed, and like/unlike flows covered |
 | `pnpm run typecheck`        | Type check, `tsc --noEmit`                  | Available                                 |
-| `pnpm run test:integration` | Integration tests, `vitest.config.integration.ts` | Available — profile cascades, upsert, handle uniqueness; post cascade; follows PK uniqueness, follower/following cascades, and self-edge (23514); feed ordering and pagination |
+| `pnpm run test:integration` | Integration tests, `vitest.config.integration.ts` | Available — profile cascades, upsert, handle uniqueness; post cascade; follows PK uniqueness, follower/following cascades, and self-edge (23514); likes PK uniqueness and post/user cascades; feed ordering and pagination |
 | `pnpm run lint`             | `oxlint --type-aware src/ test/`            | Available                                 |
 | `pnpm run format`           | Prettier over `src/**/*.ts`, `test/**/*.ts` | Available — does not cover `docs/**/*.md` |
 
