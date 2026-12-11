@@ -17,6 +17,6 @@ export const follows = pgTable(
     primaryKey({ columns: [table.followerId, table.followingId] }),
     index('follows_following_created_idx').on(table.followingId, table.createdAt),
     index('follows_follower_created_idx').on(table.followerId, table.createdAt),
-    check('follows_no_self_follow',sql`${table.followerId} <> ${table.followingId}`,),
+    check('follows_no_self_follow', sql`${table.followerId} <> ${table.followingId}`),
   ],
 );

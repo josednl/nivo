@@ -1,9 +1,10 @@
 > **Status:** Target — domain code now exists for `users/` (profile read and update),
 > `posts/` (create, read, update, delete, and feed), `follows/` (follow/unfollow graph and
-> public follower/following lists), and `likes/` (like/unlike and the count on a post). The rest
-> of `src/` contains common infrastructure (database, errors, GraphQL), the health controller,
-> and the Better Auth integration (persistence, guards, context, `me` query).
-> **Last updated:** 2026-12-09
+> public follower/following lists), `likes/` (like/unlike and the count on a post), and
+> `comments/` (create, list, and delete comments on a post). The rest of `src/` contains
+> common infrastructure (database, errors, GraphQL), the health controller, and the Better
+> Auth integration (persistence, guards, context, `me` query).
+> **Last updated:** 2026-12-10
 
 # Scope — nivo v1
 

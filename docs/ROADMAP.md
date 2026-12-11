@@ -53,7 +53,7 @@ Domain modules and derived capabilities, in dependency order (Feed is a query ow
 - [x] **Follows**: User relationships and edge rules.
 - [x] **Feed**: Chronological posts from followed users. The query lives in `posts/`, which owns the feed queries per the architecture. The read asks `follows/` for the viewer's followed author IDs (cross-module read via `index.ts`), then queries its own `posts` table; no new table or migration.
 - [x] **Likes**: Like, unlike, and the count on a post.
-- [ ] **Comments**: Create, list, and delete comments on a post.
+- [x] **Comments**: Create, list, and delete comments on a post.
 
 **Exit criteria:** Every domain operation is exposed through GraphQL with service-level tests, the SQL-backed invariants (uniqueness, cascades, transaction rollback) are covered by integration tests. The temporary `_ping` query was removed when the first domain resolver (`users/`) landed.
 

@@ -1,11 +1,13 @@
 > **Status:** Conventions fixed. GraphQL error mapping is unit-tested. Unit, integration, and e2e
 > suites are separated; the auth registration/login flow, the users profile flow, the posts
-> CRUD flow, the feed flow, and the like/unlike flow have e2e coverage against a dedicated test database.
+> CRUD flow, the feed flow, the like/unlike flow, and the comment create/list/delete flow have
+> e2e coverage against a dedicated test database.
 > Integration specs exist for profile cascades, upsert, handle uniqueness, post cascade,
-> follows PK uniqueness, follower/following cascades, self-edge (23514), and feed ordering
-> and pagination.
+> follows PK uniqueness, follower/following cascades, self-edge (23514), likes PK uniqueness
+> and post/user cascades, feed ordering and pagination, and comment create ordering, cascade,
+> and foreign-key behaviour.
 > Redis test infrastructure does not exist yet.
-> **Last updated:** 2026-12-09
+> **Last updated:** 2026-12-10
 
 # Testing plan
 
