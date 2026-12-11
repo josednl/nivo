@@ -1,7 +1,7 @@
 # Roadmap — nivo
 
 > **Status:** Target roadmap  
-> **Last updated:** 2026-12-09
+> **Last updated:** 2026-12-10
 > **Scope:** Reference [docs/requirements/scope.md](requirements/scope.md) and [docs/architecture/overview.md](architecture/overview.md).
 > **Note:** This is a high-level guide. Follow [AGENTS.md](../AGENTS.md), [architecture/overview.md](architecture/overview.md) and [testing/plan.md](testing/plan.md) for detailed rules.
 
@@ -55,7 +55,7 @@ Domain modules and derived capabilities, in dependency order (Feed is a query ow
 - [x] **Likes**: Like, unlike, and the count on a post.
 - [x] **Comments**: Create, list, and delete comments on a post.
 
-**Exit criteria:** Every domain operation is exposed through GraphQL with service-level tests, the SQL-backed invariants (uniqueness, cascades, transaction rollback) are covered by integration tests. The temporary `_ping` query was removed when the first domain resolver (`users/`) landed.
+**Exit criteria:** Every domain operation is exposed through GraphQL with service-level tests, the SQL-backed invariants (uniqueness, cascades) are covered by integration tests. The temporary `_ping` query was removed when the first domain resolver (`users/`) landed.
 
 ---
 
@@ -66,7 +66,7 @@ Domain modules and derived capabilities, in dependency order (Feed is a query ow
 - [ ] Implement notification records for **follow**, **like**, and **comment** events, written in the transaction opened by the triggering module.
 - [ ] Implement mark-as-read and the unread count.
 
-**Exit criteria:** Actions generate notifications addressed to the recipient (never the actor); the triggering write and its notification land together or not at all.
+**Exit criteria:** Actions generate notifications addressed to the recipient (never the actor); the triggering write and its notification land together or not at all (transaction rollback).
 
 ---
 
