@@ -1,10 +1,13 @@
+import { describe, expect, it, vi } from 'vitest';
 import { composeLikesModule } from '#modules/likes/compose.js';
 import { db } from '#common/database/index.js';
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { user } from '#modules/auth/index.js';
 import { posts } from '#modules/posts/index.js';
 import { likes } from '#modules/likes/infrastructure/likes.schema.js';
 import { LikePostService, UnlikePostService } from '#modules/likes/index.js';
+import { CreateNotificationService } from '#modules/notifications/index.js';
+import { notifications } from '#modules/notifications/index.js';
 import { NotFoundError } from '#common/errors/index.js';
 
 describe('likes integration', () => {
@@ -31,7 +34,7 @@ describe('likes integration', () => {
   };
 
   it('likes a post and returns the count', async () => {
-    await seed(['alice'], [{ id: 'p1', authorId: 'alice' }]);
+    await seed(['alice', 'bob'], [{ id: 'p1', authorId: 'bob' }]);
 
     const result = await likePost.like({ id: 'alice' }, { postId: 'p1' });
     expect(result).toEqual({ postId: 'p1', likeCount: 1 });
@@ -40,10 +43,19 @@ describe('likes integration', () => {
     expect(rows).toHaveLength(1);
     expect(rows[0].userId).toBe('alice');
     expect(rows[0].postId).toBe('p1');
+
+    const notified = await db
+      .select()
+      .from(notifications)
+      .where(eq(notifications.recipientId, 'bob'));
+    expect(notified).toHaveLength(1);
+    expect(notified[0].actorId).toBe('alice');
+    expect(notified[0].type).toBe('like');
+    expect(notified[0].postId).toBe('p1');
   });
 
   it('is idempotent: liking twice returns the same count and keeps one row', async () => {
-    await seed(['alice'], [{ id: 'p1', authorId: 'alice' }]);
+    await seed(['alice', 'bob'], [{ id: 'p1', authorId: 'bob' }]);
 
     await likePost.like({ id: 'alice' }, { postId: 'p1' });
     const second = await likePost.like({ id: 'alice' }, { postId: 'p1' });
@@ -51,6 +63,21 @@ describe('likes integration', () => {
 
     const rows = await db.select().from(likes);
     expect(rows).toHaveLength(1);
+
+    const notified = await db
+      .select()
+      .from(notifications)
+      .where(eq(notifications.recipientId, 'bob'));
+    expect(notified).toHaveLength(1);
+  });
+
+  it('does not notify when a user likes their own post', async () => {
+    await seed(['alice'], [{ id: 'p1', authorId: 'alice' }]);
+
+    await likePost.like({ id: 'alice' }, { postId: 'p1' });
+
+    const notified = await db.select().from(notifications);
+    expect(notified).toHaveLength(0);
   });
 
   it('unlikes and is idempotent when absent', async () => {
@@ -103,5 +130,21 @@ describe('likes integration', () => {
     await expect(likePost.like({ id: 'alice' }, { postId: 'missing' })).rejects.toBeInstanceOf(
       NotFoundError,
     );
+  });
+
+  it('rolls back the like when the notification write fails', async () => {
+    await seed(['alice', 'bob'], [{ id: 'p1', authorId: 'bob' }]);
+
+    const moduleRef = await composeLikesModule((builder) =>
+      builder.overrideProvider(CreateNotificationService).useValue({
+        create: vi.fn().mockRejectedValue(new Error('boom')),
+      }),
+    ).compile();
+    const likePostService = moduleRef.get(LikePostService);
+
+    await expect(likePostService.like({ id: 'alice' }, { postId: 'p1' })).rejects.toThrow('boom');
+
+    const rows = await db.select().from(likes).where(eq(likes.postId, 'p1'));
+    expect(rows).toHaveLength(0);
   });
 });

@@ -1,10 +1,12 @@
-> **Status:** Target — five domain modules exist: `users/` (profile read and update),
+> **Status:** Target — six domain modules exist: `users/` (profile read and update),
 > `posts/` (create, read, update, delete, and feed), `follows/` (follow/unfollow graph),
-> `likes/` (like/unlike and the count on a post), and `comments/` (create, list, and delete
-> comments on a post).
+> `likes/` (like/unlike and the count on a post), `comments/` (create, list, and delete
+> comments on a post), and `notifications/` (records for follow, like, and comment events,
+> written in the same transaction as the triggering operation; listing, mark-as-read, and
+> unread count are pending for Phase 5 Task 2).
 > The rest of `src/` contains common infrastructure (database, errors, GraphQL), the health
 > controller, and the Better Auth integration (persistence, guards, context, `me` query).
-> **Last updated:** 2026-12-10
+> **Last updated:** 2026-12-12
 
 # Architecture overview
 
@@ -231,6 +233,14 @@ Every repository signature takes an **optional transaction handle**. Called with
 joins the caller's transaction; called without one, it opens its own. The orchestrating
 module commits. All of it succeeds or none of it does.
 
+`notifications/` puts this into practice: `follows/`, `likes/`, and `comments/` open the
+transaction in their owning module, write the edge/like/comment, and call
+`notifications/` within the same transaction. Deleting a post also removes its
+notifications in that same transaction (`deletePost`), since `notifications.post_id` has
+no foreign-key constraint: importing `posts/` into `notifications/` would create a module
+import cycle (`posts` → `follows` → `notifications` → `posts`), so `post_id` is stored as
+a plain indexed column and cleaned up by the owning module instead of by cascade.
+
 **Cross-module reads** follow the same boundary: they call the other module's exported
 service and nothing else. The `feed` query in `posts/` asks `follows/` for the viewer's
 followed author IDs through `follows/index.ts`, then queries its own `posts` table. No
@@ -283,8 +293,10 @@ the transport layer.
 
 Database unique violations (Postgres `23505`) are mapped to `CONFLICT` in the same place,
 including races that bypass a service-level pre-check. Foreign key violations (Postgres
-`23503`) are mapped to `NOT_FOUND`, since the only client-supplied foreign key references a
-target post. Unrecognized exceptions are logged
+`23503`) from client-supplied target references (a missing post) are translated to
+`NOT_FOUND` by the owning service; internal foreign keys (for example notification
+recipient and actor) are protected by invariants and should not occur. Unrecognized
+exceptions are logged
 internally and returned to the client as a generic `INTERNAL_ERROR`. Stack traces and internal
 messages never cross the boundary. Resolvers contain no `try`/`catch` for error translation —
 that is `formatError`'s job alone.

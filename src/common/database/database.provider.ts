@@ -8,6 +8,9 @@ const connectionString = process.env.DATABASE_URL ?? 'postgresql://nivo:nivo@loc
 const client = postgres(connectionString);
 export const db = drizzle(client);
 
+export type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
+export type DbHandle = typeof db | Transaction;
+
 export const databaseProvider = {
   provide: DATABASE_CONNECTION,
   useValue: db,

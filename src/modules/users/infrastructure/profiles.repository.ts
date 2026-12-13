@@ -1,14 +1,11 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { DATABASE_CONNECTION, db } from '#common/database/index.js';
+import { DATABASE_CONNECTION, db, type DbHandle } from '#common/database/index.js';
 import { eq } from 'drizzle-orm';
 import { userProfiles } from './profiles.schema.js';
 
 export type ProfileRow = typeof userProfiles.$inferSelect;
 export type NewProfile = typeof userProfiles.$inferInsert;
 export type ProfilePatch = Partial<Pick<ProfileRow, 'handle' | 'displayName' | 'bio'>>;
-
-type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
-export type DbHandle = typeof db | Transaction;
 
 @Injectable()
 export class ProfilesRepository {

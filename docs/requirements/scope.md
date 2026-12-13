@@ -1,10 +1,12 @@
 > **Status:** Target — domain code now exists for `users/` (profile read and update),
 > `posts/` (create, read, update, delete, and feed), `follows/` (follow/unfollow graph and
-> public follower/following lists), `likes/` (like/unlike and the count on a post), and
-> `comments/` (create, list, and delete comments on a post). The rest of `src/` contains
-> common infrastructure (database, errors, GraphQL), the health controller, and the Better
-> Auth integration (persistence, guards, context, `me` query).
-> **Last updated:** 2026-12-10
+> public follower/following lists), `likes/` (like/unlike and the count on a post),
+> `comments/` (create, list, and delete comments on a post), and `notifications/` (records
+> for follow, like, and comment events written in the same transaction as the triggering
+> operation; listing, mark-as-read, and unread count are pending for Phase 5 Task 2).
+> The rest of `src/` contains common infrastructure (database, errors, GraphQL), the health
+> controller, and the Better Auth integration (persistence, guards, context, `me` query).
+> **Last updated:** 2026-12-12
 
 # Scope — nivo v1
 
@@ -113,6 +115,8 @@ Recorded here rather than as ADRs because each is reversible inside a single mod
 - **Like count:** exposed as `Post.likeCount` on the post and returned by the `like`/`unlike` mutations.
 - **Comment list ordering:** oldest first (`createdAt` ascending, tie-break `id`); flat in v1. No "featured" or ranked ordering — ranking is out of scope.
 - **Feed ordering:** reverse chronological (`createdAt` descending, tie-break `id` descending), simple offset/limit only. No ranking, no personalization, no cursor pagination.
+- **Notification target and self-actions:** a `follow` notification targets the followed user; `like` and `comment` notifications target the post author, referenced by `post_id`. The recipient is never the actor, so liking or commenting on your own post does not create a notification.
+- **Post deletion removes its notifications:** `deletePost` deletes a post's notifications in the same transaction as the post, since `notifications.post_id` has no foreign key (avoiding a module import cycle).
 
 ## Open questions
 

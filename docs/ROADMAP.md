@@ -1,7 +1,7 @@
 # Roadmap — nivo
 
 > **Status:** Target roadmap  
-> **Last updated:** 2026-12-10
+> **Last updated:** 2026-12-12
 > **Scope:** Reference [docs/requirements/scope.md](requirements/scope.md) and [docs/architecture/overview.md](architecture/overview.md).
 > **Note:** This is a high-level guide. Follow [AGENTS.md](../AGENTS.md), [architecture/overview.md](architecture/overview.md) and [testing/plan.md](testing/plan.md) for detailed rules.
 
@@ -63,7 +63,7 @@ Domain modules and derived capabilities, in dependency order (Feed is a query ow
 
 **Goal:** Persist notifications for follow, like, and comment events, in the same transaction as the operation that caused them.
 
-- [ ] Implement notification records for **follow**, **like**, and **comment** events, written in the transaction opened by the triggering module.
+- [x] Implement notification records for **follow**, **like**, and **comment** events, written in the transaction opened by the triggering module.
 - [ ] Implement mark-as-read and the unread count.
 
 **Exit criteria:** Actions generate notifications addressed to the recipient (never the actor); the triggering write and its notification land together or not at all (transaction rollback).

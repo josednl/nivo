@@ -1,5 +1,10 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { DATABASE_CONNECTION, db } from '#common/database/index.js';
+import {
+  DATABASE_CONNECTION,
+  db,
+  type DbHandle,
+  type Transaction,
+} from '#common/database/index.js';
 import { desc, eq, inArray } from 'drizzle-orm';
 import { posts } from './posts.schema.js';
 
@@ -7,15 +12,16 @@ export type PostRow = typeof posts.$inferSelect;
 export type NewPost = typeof posts.$inferInsert;
 export type PostPatch = Partial<Pick<PostRow, 'content'>>;
 
-type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
-export type DbHandle = typeof db | Transaction;
-
 @Injectable()
 export class PostsRepository {
   constructor(@Inject(DATABASE_CONNECTION) private readonly database: typeof db) {}
 
   private connection(tx?: DbHandle): DbHandle {
     return tx ?? this.database;
+  }
+
+  async transaction<T>(work: (tx: Transaction) => Promise<T>): Promise<T> {
+    return this.database.transaction(work);
   }
 
   async findById(id: string, tx?: DbHandle): Promise<PostRow | undefined> {

@@ -1,9 +1,12 @@
+import { describe, expect, it, vi } from 'vitest';
 import { composeFollowsModule } from '#modules/follows/compose.js';
 import { db } from '#common/database/index.js';
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { user } from '#modules/auth/index.js';
 import { follows } from '#modules/follows/infrastructure/follows.schema.js';
 import { FollowService } from '#modules/follows/index.js';
+import { CreateNotificationService } from '#modules/notifications/index.js';
+import { notifications } from '#modules/notifications/index.js';
 
 describe('follows integration', () => {
   let followService: FollowService;
@@ -40,6 +43,15 @@ describe('follows integration', () => {
     const followers = await followService.listFollowers('bob', 0, 20);
     expect(followers).toHaveLength(1);
     expect(followers[0].followerId).toBe('alice');
+
+    const notified = await db
+      .select()
+      .from(notifications)
+      .where(eq(notifications.recipientId, 'bob'));
+    expect(notified).toHaveLength(1);
+    expect(notified[0].actorId).toBe('alice');
+    expect(notified[0].type).toBe('follow');
+    expect(notified[0].postId).toBeNull();
   });
 
   it('follow is idempotent: a second call returns the existing edge', async () => {
@@ -51,6 +63,12 @@ describe('follows integration', () => {
 
     const following = await followService.listFollowing('alice', 0, 20);
     expect(following).toHaveLength(1);
+
+    const notified = await db
+      .select()
+      .from(notifications)
+      .where(eq(notifications.recipientId, 'bob'));
+    expect(notified).toHaveLength(1);
   });
 
   it('unfollow removes the edge and is idempotent when absent', async () => {
@@ -131,5 +149,26 @@ describe('follows integration', () => {
     await expect(
       db.insert(follows).values({ followerId: 'alice', followingId: 'alice' }),
     ).rejects.toMatchObject({ cause: { code: '23514' } });
+  });
+
+  it('rolls back the follow when the notification write fails', async () => {
+    await seed(['alice', 'bob']);
+
+    const moduleRef = await composeFollowsModule((builder) =>
+      builder.overrideProvider(CreateNotificationService).useValue({
+        create: vi.fn().mockRejectedValue(new Error('boom')),
+      }),
+    ).compile();
+    const followService = moduleRef.get(FollowService);
+
+    await expect(followService.follow({ id: 'alice' }, { followingId: 'bob' })).rejects.toThrow(
+      'boom',
+    );
+
+    const edges = await db
+      .select()
+      .from(follows)
+      .where(and(eq(follows.followerId, 'alice'), eq(follows.followingId, 'bob')));
+    expect(edges).toHaveLength(0);
   });
 });

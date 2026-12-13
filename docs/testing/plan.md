@@ -4,10 +4,12 @@
 > e2e coverage against a dedicated test database.
 > Integration specs exist for profile cascades, upsert, handle uniqueness, post cascade,
 > follows PK uniqueness, follower/following cascades, self-edge (23514), likes PK uniqueness
-> and post/user cascades, feed ordering and pagination, and comment create ordering, cascade,
-> and foreign-key behaviour.
+> and post/user cascades, feed ordering and pagination, comment create ordering, cascade,
+> and foreign-key behaviour, and notification records (transactional writes, follow/like/comment
+> addressing, self-address rejection, target-shape constraint, recipient/actor cascades, and
+> post-deletion cleanup).
 > Redis test infrastructure does not exist yet.
-> **Last updated:** 2026-12-10
+> **Last updated:** 2026-12-12
 
 # Testing plan
 

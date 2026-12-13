@@ -1,12 +1,14 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { asc, eq } from 'drizzle-orm';
-import { DATABASE_CONNECTION, db } from '#common/database/index.js';
+import {
+  DATABASE_CONNECTION,
+  db,
+  type DbHandle,
+  type Transaction,
+} from '#common/database/index.js';
 import { comments } from './comments.schema.js';
 
 export type CommentRow = typeof comments.$inferSelect;
-
-type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
-export type DbHandle = typeof db | Transaction;
 
 @Injectable()
 export class CommentsRepository {
@@ -14,6 +16,10 @@ export class CommentsRepository {
 
   private connection(tx?: DbHandle): DbHandle {
     return tx ?? this.database;
+  }
+
+  async transaction<T>(work: (tx: Transaction) => Promise<T>): Promise<T> {
+    return this.database.transaction(work);
   }
 
   async insert(

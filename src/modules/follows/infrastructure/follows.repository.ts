@@ -1,12 +1,14 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { and, desc, eq } from 'drizzle-orm';
-import { DATABASE_CONNECTION, db } from '#common/database/index.js';
+import {
+  DATABASE_CONNECTION,
+  db,
+  type DbHandle,
+  type Transaction,
+} from '#common/database/index.js';
 import { follows } from './follows.schema.js';
 
 export type FollowRow = typeof follows.$inferSelect;
-
-type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
-export type DbHandle = typeof db | Transaction;
 
 @Injectable()
 export class FollowsRepository {
@@ -14,6 +16,10 @@ export class FollowsRepository {
 
   private connection(tx?: DbHandle): DbHandle {
     return tx ?? this.database;
+  }
+
+  async transaction<T>(work: (tx: Transaction) => Promise<T>): Promise<T> {
+    return this.database.transaction(work);
   }
 
   async insert(followerId: string, followingId: string, tx?: DbHandle): Promise<FollowRow> {

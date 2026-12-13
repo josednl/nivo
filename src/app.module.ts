@@ -7,6 +7,7 @@ import { UsersModule } from '#modules/users/index.js';
 import { PostsModule } from '#modules/posts/index.js';
 import { FollowsModule } from '#modules/follows/index.js';
 import { LikesModule } from '#modules/likes/index.js';
+import { NotificationsModule } from '#modules/notifications/index.js';
 import { CommentsModule } from '#modules/comments/index.js';
 
 @Module({
@@ -18,6 +19,7 @@ import { CommentsModule } from '#modules/comments/index.js';
     PostsModule,
     FollowsModule,
     LikesModule,
+    NotificationsModule,
     CommentsModule,
   ],
   controllers: [AppController],

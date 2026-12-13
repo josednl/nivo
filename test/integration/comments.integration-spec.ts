@@ -1,3 +1,4 @@
+import { describe, expect, it, vi } from 'vitest';
 import { eq } from 'drizzle-orm';
 import { composeCommentsModule } from '#modules/comments/compose.js';
 import { db } from '#common/database/index.js';
@@ -9,6 +10,8 @@ import {
   ListCommentsService,
   DeleteCommentService,
 } from '#modules/comments/index.js';
+import { CreateNotificationService } from '#modules/notifications/index.js';
+import { notifications } from '#modules/notifications/index.js';
 import { NotFoundError } from '#common/errors/index.js';
 
 describe('comments integration', () => {
@@ -30,7 +33,8 @@ describe('comments integration', () => {
 
   const seed = async () => {
     await db.insert(user).values({ id: 'alice', name: 'Alice', email: 'alice@example.com' });
-    await db.insert(posts).values({ id: 'p1', authorId: 'alice', content: 'hello' });
+    await db.insert(user).values({ id: 'bob', name: 'Bob', email: 'bob@example.com' });
+    await db.insert(posts).values({ id: 'p1', authorId: 'bob', content: 'hello' });
   };
 
   it('creates a comment and persists it', async () => {
@@ -50,6 +54,25 @@ describe('comments integration', () => {
     expect(rows[0].postId).toBe('p1');
     expect(rows[0].authorId).toBe('alice');
     expect(rows[0].content).toBe('nice');
+
+    const notified = await db
+      .select()
+      .from(notifications)
+      .where(eq(notifications.recipientId, 'bob'));
+    expect(notified).toHaveLength(1);
+    expect(notified[0].actorId).toBe('alice');
+    expect(notified[0].type).toBe('comment');
+    expect(notified[0].postId).toBe('p1');
+  });
+
+  it('does not notify when a user comments on their own post', async () => {
+    await db.insert(user).values({ id: 'carol', name: 'Carol', email: 'carol@example.com' });
+    await db.insert(posts).values({ id: 'p2', authorId: 'carol', content: 'hello' });
+
+    await createComment.create({ id: 'carol', name: 'Carol' }, { postId: 'p2', content: 'nice' });
+
+    const notified = await db.select().from(notifications);
+    expect(notified).toHaveLength(0);
   });
 
   it('lists comments oldest first, tie-break by id ascending', async () => {
@@ -124,6 +147,27 @@ describe('comments integration', () => {
     await deleteComment.delete({ id: 'alice' }, id);
 
     const rows = await db.select().from(comments);
+    expect(rows).toHaveLength(0);
+  });
+
+  it('rolls back the comment when the notification write fails', async () => {
+    await seed();
+
+    const moduleRef = await composeCommentsModule((builder) =>
+      builder.overrideProvider(CreateNotificationService).useValue({
+        create: vi.fn().mockRejectedValue(new Error('boom')),
+      }),
+    ).compile();
+    const createCommentService = moduleRef.get(CreateCommentService);
+
+    await expect(
+      createCommentService.create(
+        { id: 'alice', name: 'Alice' },
+        { postId: 'p1', content: 'nice' },
+      ),
+    ).rejects.toThrow('boom');
+
+    const rows = await db.select().from(comments).where(eq(comments.postId, 'p1'));
     expect(rows).toHaveLength(0);
   });
 });

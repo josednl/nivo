@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { SelfFollowError } from '../domain/errors/self-follow.error.js';
+import { CreateNotificationService } from '#modules/notifications/index.js';
 import { isUniqueViolation } from '#common/errors/index.js';
 import { FollowsRepository } from '../infrastructure/follows.repository.js';
 
@@ -13,7 +14,10 @@ export interface FollowViewer {
 
 @Injectable()
 export class FollowService {
-  constructor(private readonly repository: FollowsRepository) {}
+  constructor(
+    private readonly repository: FollowsRepository,
+    private readonly notifications: CreateNotificationService,
+  ) {}
 
   async follow(viewer: FollowViewer, input: FollowInput) {
     const followerId = viewer.id;
@@ -29,7 +33,14 @@ export class FollowService {
     }
 
     try {
-      return await this.repository.insert(followerId, followingId);
+      return await this.repository.transaction(async (tx) => {
+        const edge = await this.repository.insert(followerId, followingId, tx);
+        await this.notifications.create(
+          { recipientId: followingId, actorId: followerId, type: 'follow' },
+          tx,
+        );
+        return edge;
+      });
     } catch (error) {
       if (isUniqueViolation(error)) {
         const winner = await this.repository.findByPair(followerId, followingId);

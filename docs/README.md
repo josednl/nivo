@@ -1,12 +1,15 @@
-> **Status:** Accurate as of 2026-12-10. The project has a NestJS scaffold with GraphQL/Apollo,
+> **Status:** Accurate as of 2026-12-12. The project has a NestJS scaffold with GraphQL/Apollo,
 > centralized error mapping, database wiring, the Better Auth integration (persistence,
-> guards, context, `me` query), and five domain capabilities: `users/` with profile read
+> guards, context, `me` query), and six domain capabilities: `users/` with profile read
 > (`profile(handle)`) and update (`updateProfile`), `posts/` with create, read, update,
 > delete, and feed of followed users' posts, `follows/` with follow/unfollow and public
 > follower/following lists (migration `0003_friendly_kree`, self-follow guard + DB CHECK,
-> integration tests), `likes/` with like/unlike and the count on a post, and `comments/` with
-> create, list, and delete on a post (migration `0006_happy_pet_avengers`).
-> **Last updated:** 2026-12-10
+> integration tests), `likes/` with like/unlike and the count on a post, `comments/` with
+> create, list, and delete on a post (migration `0006_happy_pet_avengers`), and
+> `notifications/` with records for follow, like, and comment events written in the same
+> transaction as the triggering operation (migration `0007_ordinary_bill_hollister`);
+> listing, mark-as-read, and unread count are scheduled for Phase 5 Task 2.
+> **Last updated:** 2026-12-12
 
 # nivo
 
