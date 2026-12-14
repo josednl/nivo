@@ -3,7 +3,7 @@
 > `likes/` (like/unlike and the count on a post), `comments/` (create, list, and delete
 > comments on a post), and `notifications/` (records for follow, like, and comment events,
 > written in the same transaction as the triggering operation; listing, mark-as-read, and
-> unread count are pending for Phase 5 Task 2).
+> unread count).
 > The rest of `src/` contains common infrastructure (database, errors, GraphQL), the health
 > controller, and the Better Auth integration (persistence, guards, context, `me` query).
 > **Last updated:** 2026-12-12

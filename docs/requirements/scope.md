@@ -3,7 +3,7 @@
 > public follower/following lists), `likes/` (like/unlike and the count on a post),
 > `comments/` (create, list, and delete comments on a post), and `notifications/` (records
 > for follow, like, and comment events written in the same transaction as the triggering
-> operation; listing, mark-as-read, and unread count are pending for Phase 5 Task 2).
+> operation; listing, mark-as-read, and unread count).
 > The rest of `src/` contains common infrastructure (database, errors, GraphQL), the health
 > controller, and the Better Auth integration (persistence, guards, context, `me` query).
 > **Last updated:** 2026-12-12
@@ -117,6 +117,9 @@ Recorded here rather than as ADRs because each is reversible inside a single mod
 - **Feed ordering:** reverse chronological (`createdAt` descending, tie-break `id` descending), simple offset/limit only. No ranking, no personalization, no cursor pagination.
 - **Notification target and self-actions:** a `follow` notification targets the followed user; `like` and `comment` notifications target the post author, referenced by `post_id`. The recipient is never the actor, so liking or commenting on your own post does not create a notification.
 - **Post deletion removes its notifications:** `deletePost` deletes a post's notifications in the same transaction as the post, since `notifications.post_id` has no foreign key (avoiding a module import cycle).
+- **Notification list ordering:** newest first (`createdAt` descending, tie-break `id` descending), offset/limit only, consistent with the feed and comment lists.
+- **Notifications are private:** listing, unread count, and mark-as-read are scoped to the recipient. Marking a notification owned by another user returns `NOT_FOUND` to avoid leaking its existence (consistent with the like/comment visibility rule).
+- **Mark-as-read is idempotent:** marking an already-read notification is a no-op; mark-all affects only the viewer's unread notifications.
 
 ## Open questions
 

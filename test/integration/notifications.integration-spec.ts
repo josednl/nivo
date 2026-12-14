@@ -1,11 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import { eq } from 'drizzle-orm';
+import { NotFoundError } from '#common/errors/index.js';
 import { composePostsModule } from '#modules/posts/compose.js';
+import { composeNotificationsModule } from '#modules/notifications/compose.js';
 import { db } from '#common/database/index.js';
 import { user } from '#modules/auth/index.js';
 import { posts } from '#modules/posts/index.js';
 import { notifications } from '#modules/notifications/index.js';
 import { DeletePostService } from '#modules/posts/index.js';
+import {
+  ListNotificationsService,
+  CountUnreadNotificationsService,
+  MarkNotificationReadService,
+  MarkAllNotificationsReadService,
+} from '#modules/notifications/index.js';
 
 describe('notifications integration', () => {
   beforeEach(async () => {
@@ -107,5 +115,115 @@ describe('notifications integration', () => {
 
     const rows = await db.select().from(notifications).where(eq(notifications.postId, 'p1'));
     expect(rows).toHaveLength(0);
+  });
+
+  it('lists only the recipient notifications, newest first', async () => {
+    await db.insert(user).values({ id: 'bob', name: 'Bob', email: 'bob@example.com' });
+    await db.insert(user).values({ id: 'carol', name: 'Carol', email: 'carol@example.com' });
+    await db.insert(user).values({ id: 'alice', name: 'Alice', email: 'alice@example.com' });
+
+    await db.insert(notifications).values([
+      {
+        id: 'n1',
+        recipientId: 'bob',
+        actorId: 'alice',
+        type: 'like',
+        postId: 'p1',
+        createdAt: new Date('2026-01-03'),
+      },
+      {
+        id: 'n2',
+        recipientId: 'bob',
+        actorId: 'alice',
+        type: 'follow',
+        createdAt: new Date('2026-01-01'),
+      },
+      {
+        id: 'n3',
+        recipientId: 'carol',
+        actorId: 'alice',
+        type: 'like',
+        postId: 'p2',
+        createdAt: new Date('2026-01-02'),
+      },
+    ]);
+
+    const moduleRef = await composeNotificationsModule().compile();
+    const listNotifications = moduleRef.get(ListNotificationsService);
+
+    const rows = await listNotifications.list({ id: 'bob' }, 0, 10);
+
+    expect(rows.map((r) => r.id)).toEqual(['n1', 'n2']);
+  });
+
+  it('counts only unread notifications for the recipient', async () => {
+    await db.insert(user).values({ id: 'bob', name: 'Bob', email: 'bob@example.com' });
+    await db.insert(user).values({ id: 'carol', name: 'Carol', email: 'carol@example.com' });
+    await db.insert(user).values({ id: 'alice', name: 'Alice', email: 'alice@example.com' });
+
+    await db.insert(notifications).values([
+      { id: 'n1', recipientId: 'bob', actorId: 'alice', type: 'like', postId: 'p1' },
+      { id: 'n2', recipientId: 'bob', actorId: 'alice', type: 'follow', readAt: new Date() },
+      { id: 'n3', recipientId: 'carol', actorId: 'alice', type: 'like', postId: 'p2' },
+    ]);
+
+    const moduleRef = await composeNotificationsModule().compile();
+    const countUnreadNotifications = moduleRef.get(CountUnreadNotificationsService);
+
+    expect(await countUnreadNotifications.count({ id: 'bob' })).toBe(1);
+    expect(await countUnreadNotifications.count({ id: 'carol' })).toBe(1);
+  });
+
+  it('marks a notification as read, is idempotent, and rejects foreign ids', async () => {
+    await db.insert(user).values({ id: 'bob', name: 'Bob', email: 'bob@example.com' });
+    await db.insert(user).values({ id: 'carol', name: 'Carol', email: 'carol@example.com' });
+    await db.insert(user).values({ id: 'alice', name: 'Alice', email: 'alice@example.com' });
+
+    await db
+      .insert(notifications)
+      .values({ id: 'n1', recipientId: 'bob', actorId: 'alice', type: 'like', postId: 'p1' });
+
+    const moduleRef = await composeNotificationsModule().compile();
+    const markNotificationRead = moduleRef.get(MarkNotificationReadService);
+
+    const updated = await markNotificationRead.mark({ id: 'bob' }, 'n1');
+    expect(updated.readAt).not.toBeNull();
+
+    const again = await markNotificationRead.mark({ id: 'bob' }, 'n1');
+    expect(again.readAt).toEqual(updated.readAt);
+
+    await expect(markNotificationRead.mark({ id: 'carol' }, 'n1')).rejects.toBeInstanceOf(
+      NotFoundError,
+    );
+    await expect(markNotificationRead.mark({ id: 'bob' }, 'missing')).rejects.toBeInstanceOf(
+      NotFoundError,
+    );
+  });
+
+  it('marks all unread notifications for the viewer only', async () => {
+    await db.insert(user).values({ id: 'bob', name: 'Bob', email: 'bob@example.com' });
+    await db.insert(user).values({ id: 'carol', name: 'Carol', email: 'carol@example.com' });
+    await db.insert(user).values({ id: 'alice', name: 'Alice', email: 'alice@example.com' });
+
+    await db.insert(notifications).values([
+      { id: 'n1', recipientId: 'bob', actorId: 'alice', type: 'like', postId: 'p1' },
+      {
+        id: 'n2',
+        recipientId: 'bob',
+        actorId: 'alice',
+        type: 'follow',
+        createdAt: new Date('2026-01-01'),
+      },
+      { id: 'n3', recipientId: 'carol', actorId: 'alice', type: 'like', postId: 'p2' },
+    ]);
+
+    const moduleRef = await composeNotificationsModule().compile();
+    const markAllNotificationsRead = moduleRef.get(MarkAllNotificationsReadService);
+    const countUnreadNotifications = moduleRef.get(CountUnreadNotificationsService);
+
+    const marked = await markAllNotificationsRead.markAll({ id: 'bob' });
+    expect(marked).toBe(2);
+    expect(await countUnreadNotifications.count({ id: 'bob' })).toBe(0);
+    expect(await countUnreadNotifications.count({ id: 'carol' })).toBe(1);
   });
 });

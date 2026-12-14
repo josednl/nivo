@@ -7,8 +7,8 @@
 > integration tests), `likes/` with like/unlike and the count on a post, `comments/` with
 > create, list, and delete on a post (migration `0006_happy_pet_avengers`), and
 > `notifications/` with records for follow, like, and comment events written in the same
-> transaction as the triggering operation (migration `0007_ordinary_bill_hollister`);
-> listing, mark-as-read, and unread count are scheduled for Phase 5 Task 2.
+> transaction as the triggering operation (migration `0007_ordinary_bill_hollister`), plus
+> listing, mark-as-read, and unread count;
 > **Last updated:** 2026-12-12
 
 # nivo

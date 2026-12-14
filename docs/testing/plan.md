@@ -6,8 +6,9 @@
 > follows PK uniqueness, follower/following cascades, self-edge (23514), likes PK uniqueness
 > and post/user cascades, feed ordering and pagination, comment create ordering, cascade,
 > and foreign-key behaviour, and notification records (transactional writes, follow/like/comment
-> addressing, self-address rejection, target-shape constraint, recipient/actor cascades, and
-> post-deletion cleanup).
+> addressing, self-address rejection, target-shape constraint, recipient/actor cascades,
+> post-deletion cleanup) plus the read side: recipient-scoped listing and ordering, unread
+> count, idempotent mark-as-read, and viewer-scoped mark-all.
 > Redis test infrastructure does not exist yet.
 > **Last updated:** 2026-12-12
 
@@ -141,7 +142,7 @@ Verified against `package.json` on the date above.
 | `pnpm run test:watch`       | Unit tests in watch mode                    | Available                                 |
 | `pnpm run test:cov`         | Unit tests with V8 coverage                 | Available                                 |
 | `pnpm run test:debug`       | Vitest inspector, no parallelism            | Available                                 |
-| `pnpm run test:e2e`         | E2E tests, `vitest.config.e2e.ts`           | Available — auth, users profile, posts, follows, feed, and like/unlike flows covered |
+| `pnpm run test:e2e`         | E2E tests, `vitest.config.e2e.ts`           | Available — auth, users profile, posts, follows, feed, like/unlike, and notifications read flows covered |
 | `pnpm run typecheck`        | Type check, `tsc --noEmit`                  | Available                                 |
 | `pnpm run test:integration` | Integration tests, `vitest.config.integration.ts` | Available — profile cascades, upsert, handle uniqueness; post cascade; follows PK uniqueness, follower/following cascades, and self-edge (23514); likes PK uniqueness and post/user cascades; feed ordering and pagination |
 | `pnpm run lint`             | `oxlint --type-aware src/ test/`            | Available                                 |
