@@ -3,6 +3,7 @@ import { NestFactory } from '@nestjs/core';
 import { toNodeHandler } from 'better-auth/node';
 import { AppModule } from './app.module.js';
 import { auth } from '#modules/auth/index.js';
+import { RedisIoAdapter } from '#modules/realtime/presentation/redis-io.adapter.js';
 
 export async function createApp(): Promise<NestExpressApplication> {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
@@ -13,6 +14,8 @@ export async function createApp(): Promise<NestExpressApplication> {
 
   app.useBodyParser('json');
   app.useBodyParser('urlencoded', { extended: true });
+
+  app.useWebSocketAdapter(app.get(RedisIoAdapter));
 
   return app;
 }

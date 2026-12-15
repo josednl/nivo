@@ -1,15 +1,15 @@
 > **Status:** Accurate as of 2026-12-12. The project has a NestJS scaffold with GraphQL/Apollo,
-> centralized error mapping, database wiring, the Better Auth integration (persistence,
-> guards, context, `me` query), and six domain capabilities: `users/` with profile read
-> (`profile(handle)`) and update (`updateProfile`), `posts/` with create, read, update,
-> delete, and feed of followed users' posts, `follows/` with follow/unfollow and public
+> centralized error mapping, database wiring, Redis wired for realtime fan-out, the Better Auth
+> integration (persistence, guards, context, `me` query), and six domain capabilities: `users/`
+> with profile read (`profile(handle)`) and update (`updateProfile`), `posts/` with create, read,
+> update, delete, and feed of followed users' posts, `follows/` with follow/unfollow and public
 > follower/following lists (migration `0003_friendly_kree`, self-follow guard + DB CHECK,
-> integration tests), `likes/` with like/unlike and the count on a post, `comments/` with
-> create, list, and delete on a post (migration `0006_happy_pet_avengers`), and
-> `notifications/` with records for follow, like, and comment events written in the same
-> transaction as the triggering operation (migration `0007_ordinary_bill_hollister`), plus
-> listing, mark-as-read, and unread count;
-> **Last updated:** 2026-12-12
+> integration tests), `likes/` with like/unlike and the count on a post, `comments/` with create,
+> list, and delete on a post (migration `0006_happy_pet_avengers`), and `notifications/` with
+> records for follow, like, and comment events written in the same transaction as the triggering
+> operation (migration `0007_ordinary_bill_hollister`), plus listing, mark-as-read, and unread
+> count; the Socket.IO gateway and event dispatch are not yet implemented;
+> **Last updated:** 2026-12-14
 
 # nivo
 
@@ -39,6 +39,8 @@ the long form. Neither restates the other.
 - **Node.js** — the required version is **not pinned**; `package.json` has no `engines` field.
 - **pnpm** — the package manager for this repository.
 - **PostgreSQL** — run via Docker Compose; see [`docker-compose.yml`](../docker-compose.yml).
+- **Redis** — run via Docker Compose; see [`docker-compose.yml`](../docker-compose.yml). Used for
+  realtime fan-out (ephemeral only, no domain data).
 
 ## Environment
 
