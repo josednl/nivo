@@ -56,29 +56,31 @@ describe('Realtime e2e', () => {
   }
 
   it('rejects unauthenticated socket connections at handshake', async () => {
-    let error: Error | null = null;
+    const socket = io(url, {
+      transports: ['websocket'],
+      reconnection: false,
+    });
+
     let connected = false;
-
-    const socket = io(url, { transports: ['websocket'] });
-
     socket.on('connect', () => {
       connected = true;
-      socket.disconnect();
     });
 
-    socket.on('connect_error', (err: unknown) => {
-      const message = err instanceof Error ? err.message : String(err);
-      error = new Error(message);
+    const error = await new Promise<Error>((resolve, reject) => {
+      const timer = setTimeout(() => {
+        reject(new Error('Expected connect_error but timed out'));
+      }, 5000);
+
+      socket.once('connect_error', (err) => {
+        clearTimeout(timer);
+        resolve(err instanceof Error ? err : new Error(String(err)));
+      });
     });
 
-    await new Promise((resolve) => {
-      socket.on('disconnect', resolve);
-      setTimeout(resolve, 5000);
-    });
+    socket.disconnect();
 
     expect(connected).toBe(false);
-    expect(error).not.toBeNull();
-    expect(error!.message).toBe('UNAUTHENTICATED');
+    expect(error.message).toBe('UNAUTHENTICATED');
   });
 
   it('accepts authenticated socket connections with session cookie', async () => {

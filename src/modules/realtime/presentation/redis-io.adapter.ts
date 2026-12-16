@@ -8,8 +8,11 @@ import { RedisProvider } from '#common/redis/index.js';
 export class RedisIoAdapter extends IoAdapter implements OnModuleInit {
   private adapterConstructor: ReturnType<typeof createAdapter> | null = null;
 
-  constructor(@Inject(RedisProvider) private readonly redis: RedisProvider) {
-    super();
+  constructor(
+    @Inject(RedisProvider) private readonly redis: RedisProvider,
+    httpServer: any,
+  ) {
+    super(httpServer);
   }
 
   async onModuleInit(): Promise<void> {
