@@ -1,7 +1,7 @@
 > **Status:** Conventions fixed. GraphQL error mapping is unit-tested. Unit, integration, and e2e
 > suites are separated; the auth registration/login flow, the users profile flow, the posts
-> CRUD flow, the feed flow, the like/unlike flow, and the comment create/list/delete flow have
-> e2e coverage against a dedicated test database.
+> CRUD flow, the feed flow, the like/unlike flow, the comment create/list/delete flow, and the
+> realtime socket handshake have e2e coverage against a dedicated test database.
 > Integration specs exist for profile cascades, upsert, handle uniqueness, post cascade,
 > follows PK uniqueness, follower/following cascades, self-edge (23514), likes PK uniqueness
 > and post/user cascades, feed ordering and pagination, comment create ordering, cascade,
@@ -9,8 +9,9 @@
 > addressing, self-address rejection, target-shape constraint, recipient/actor cascades,
 > post-deletion cleanup) plus the read side: recipient-scoped listing and ordering, unread
 > count, idempotent mark-as-read, and viewer-scoped mark-all.
-> Redis test infrastructure does not exist yet.
-> **Last updated:** 2026-12-12
+> Redis is required for app boot (realtime fan-out); e2e tests derive `REDIS_URL` from the
+> local Docker Compose service.
+> **Last updated:** 2026-12-15
 
 # Testing plan
 

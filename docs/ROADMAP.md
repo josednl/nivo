@@ -75,7 +75,7 @@ Domain modules and derived capabilities, in dependency order (Feed is a query ow
 **Goal:** Push live updates to active clients.
 
 - [x] Add Socket.IO (`@nestjs/websockets`, `@nestjs/platform-socket.io`) and wire the already-installed `ioredis` client (currently unused) for realtime fan-out.
-- [ ] Integrate Socket.IO gateway with handshake authentication.
+- [x] Integrate Socket.IO gateway with handshake authentication.
 - [ ] Dispatch realtime events after the database transaction commits: new notifications and like-count updates.
 
 **Exit criteria:** Authenticated clients receive post-commit events over WebSockets.

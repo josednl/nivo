@@ -8,8 +8,9 @@
 > list, and delete on a post (migration `0006_happy_pet_avengers`), and `notifications/` with
 > records for follow, like, and comment events written in the same transaction as the triggering
 > operation (migration `0007_ordinary_bill_hollister`), plus listing, mark-as-read, and unread
-> count; the Socket.IO gateway and event dispatch are not yet implemented;
-> **Last updated:** 2026-12-14
+> count; the Socket.IO gateway is wired with handshake authentication; realtime event
+> dispatch is pending;
+> **Last updated:** 2026-12-15
 
 # nivo
 
