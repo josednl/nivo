@@ -1,7 +1,9 @@
 > **Status:** Conventions fixed. GraphQL error mapping is unit-tested. Unit, integration, and e2e
 > suites are separated; the auth registration/login flow, the users profile flow, the posts
-> CRUD flow, the feed flow, the like/unlike flow, the comment create/list/delete flow, and the
-> realtime socket handshake have e2e coverage against a dedicated test database.
+> CRUD flow, the feed flow, the like/unlike flow, the comment create/list/delete flow, the
+> realtime socket handshake, and realtime dispatch (`notification.created` and
+> `post.likeCountUpdated` delivered after the database transaction commits) have e2e coverage
+> against a dedicated test database.
 > Integration specs exist for profile cascades, upsert, handle uniqueness, post cascade,
 > follows PK uniqueness, follower/following cascades, self-edge (23514), likes PK uniqueness
 > and post/user cascades, feed ordering and pagination, comment create ordering, cascade,
@@ -11,7 +13,7 @@
 > count, idempotent mark-as-read, and viewer-scoped mark-all.
 > Redis is required for app boot (realtime fan-out); e2e tests derive `REDIS_URL` from the
 > local Docker Compose service.
-> **Last updated:** 2026-12-15
+> **Last updated:** 2026-12-16
 
 # Testing plan
 
@@ -143,7 +145,7 @@ Verified against `package.json` on the date above.
 | `pnpm run test:watch`       | Unit tests in watch mode                    | Available                                 |
 | `pnpm run test:cov`         | Unit tests with V8 coverage                 | Available                                 |
 | `pnpm run test:debug`       | Vitest inspector, no parallelism            | Available                                 |
-| `pnpm run test:e2e`         | E2E tests, `vitest.config.e2e.ts`           | Available — auth, users profile, posts, follows, feed, like/unlike, and notifications read flows covered |
+| `pnpm run test:e2e`         | E2E tests, `vitest.config.e2e.ts`           | Available — auth, users profile, posts, follows, feed, like/unlike, notifications read, and realtime dispatch flows covered |
 | `pnpm run typecheck`        | Type check, `tsc --noEmit`                  | Available                                 |
 | `pnpm run test:integration` | Integration tests, `vitest.config.integration.ts` | Available — profile cascades, upsert, handle uniqueness; post cascade; follows PK uniqueness, follower/following cascades, and self-edge (23514); likes PK uniqueness and post/user cascades; feed ordering and pagination |
 | `pnpm run lint`             | `oxlint --type-aware src/ test/`            | Available                                 |

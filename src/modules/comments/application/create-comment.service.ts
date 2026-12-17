@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { GetPostService } from '#modules/posts/index.js';
 import { CreateNotificationService } from '#modules/notifications/index.js';
+import { RealtimePublisher } from '#modules/realtime/index.js';
 import { NotFoundError } from '#common/errors/index.js';
 import { isForeignKeyViolation } from '#common/errors/index.js';
 import { randomUUID } from 'node:crypto';
@@ -22,13 +23,14 @@ export class CreateCommentService {
     private readonly repository: CommentsRepository,
     private readonly getPost: GetPostService,
     private readonly notifications: CreateNotificationService,
+    private readonly realtime: RealtimePublisher,
   ) {}
 
   async create(viewer: CreateCommentViewer, input: CreateCommentInput) {
     const postId = input.postId;
 
     try {
-      return await this.repository.transaction(async (tx) => {
+      const { row, notification } = await this.repository.transaction(async (tx) => {
         const row = await this.repository.insert(
           {
             id: randomUUID(),
@@ -39,12 +41,18 @@ export class CreateCommentService {
           tx,
         );
         const post = await this.getPost.get(postId, tx);
-        await this.notifications.create(
+        const notification = await this.notifications.create(
           { recipientId: post.authorId, actorId: viewer.id, type: 'comment', postId },
           tx,
         );
-        return row;
+        return { row, notification };
       });
+
+      if (notification) {
+        this.realtime.emitNotificationCreated(notification);
+      }
+
+      return row;
     } catch (error) {
       if (isForeignKeyViolation(error)) {
         throw new NotFoundError('Post not found', { postId });

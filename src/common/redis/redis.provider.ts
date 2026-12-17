@@ -25,17 +25,11 @@ export class RedisProvider implements OnModuleInit, OnModuleDestroy {
     this.pub = new Redis(url);
     this.sub = new Redis(url);
 
-    await Promise.all([
-      this.pub.ping(),
-      this.sub.ping(),
-    ]);
+    await Promise.all([this.pub.ping(), this.sub.ping()]);
   }
 
   async onModuleDestroy(): Promise<void> {
-    await Promise.all([
-      this.pub?.quit(),
-      this.sub?.quit(),
-    ]);
+    await Promise.all([this.pub?.quit(), this.sub?.quit()]);
   }
 
   get publisher(): Redis {

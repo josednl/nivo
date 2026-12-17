@@ -1,7 +1,10 @@
 export { NotificationsModule } from './notifications.module.js';
 
 export { CreateNotificationService } from './application/create-notification.service.js';
-export type { CreateNotificationInput } from './application/create-notification.service.js';
+export type {
+  CreateNotificationInput,
+  CreateNotificationOutput,
+} from './application/create-notification.service.js';
 
 export { DeletePostNotificationsService } from './application/delete-post-notifications.service.js';
 
@@ -12,7 +15,10 @@ export { CountUnreadNotificationsService } from './application/count-unread-noti
 export type { CountUnreadNotificationsViewer } from './application/count-unread-notifications.service.js';
 
 export { MarkNotificationReadService } from './application/mark-notification-read.service.js';
-export type { MarkNotificationReadViewer, Notification } from './application/mark-notification-read.service.js';
+export type {
+  MarkNotificationReadViewer,
+  Notification,
+} from './application/mark-notification-read.service.js';
 
 export { MarkAllNotificationsReadService } from './application/mark-all-notifications-read.service.js';
 export type { MarkAllNotificationsReadViewer } from './application/mark-all-notifications-read.service.js';

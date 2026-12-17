@@ -1,7 +1,10 @@
 export { CommentsModule } from './comments.module.js';
 
 export { CreateCommentService } from './application/create-comment.service.js';
-export type { CreateCommentInput, CreateCommentViewer } from './application/create-comment.service.js';
+export type {
+  CreateCommentInput,
+  CreateCommentViewer,
+} from './application/create-comment.service.js';
 
 export { ListCommentsService } from './application/list-comments.service.js';
 

@@ -76,9 +76,9 @@ Domain modules and derived capabilities, in dependency order (Feed is a query ow
 
 - [x] Add Socket.IO (`@nestjs/websockets`, `@nestjs/platform-socket.io`) and wire the already-installed `ioredis` client (currently unused) for realtime fan-out.
 - [x] Integrate Socket.IO gateway with handshake authentication.
-- [ ] Dispatch realtime events after the database transaction commits: new notifications and like-count updates.
+- [x] Dispatch realtime events after the database transaction commits: new notifications and like-count updates.
 
-**Exit criteria:** Authenticated clients receive post-commit events over WebSockets.
+**Exit criteria:** Authenticated clients receive post-commit events over WebSockets. Verified with e2e coverage for `notification.created` (follow/like/comment) and `post.likeCountUpdated` (like/unlike) delivered to the recipient's socket room after the transaction commits.
 
 ---
 
