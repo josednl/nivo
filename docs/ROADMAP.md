@@ -86,7 +86,7 @@ Domain modules and derived capabilities, in dependency order (Feed is a query ow
 
 **Goal:** Prepare for deployment and verify scope completion.
 
-- [ ] Create multi-stage production Dockerfile and stack orchestration.
+- [x] Create multi-stage production Dockerfile and stack orchestration.
 - [ ] Run complete test suite and verify against project scope documents.
 - [ ] Final documentation audit — confirm status lines in [docs/README.md](README.md), [scope.md](requirements/scope.md), [architecture/overview.md](architecture/overview.md) match the shipped state (routine doc sync happens per change, per AGENTS.md).
 - [ ] Confirm Redis holds only realtime/ephemeral infrastructure, no domain data.

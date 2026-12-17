@@ -1,0 +1,13 @@
+.git
+.env
+.env.development
+.env.test
+.env.production
+node_modules
+dist
+coverage
+*.tsbuildinfo
+test
+docs
+.opencode
+*.md

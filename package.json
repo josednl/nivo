@@ -6,6 +6,11 @@
   "private": true,
   "license": "UNLICENSED",
   "type": "module",
+  "engines": {
+    "node": "24.x",
+    "pnpm": "11.x"
+  },
+  "packageManager": "pnpm@11.5.1",
   "imports": {
     "#*": {
       "types": "./src/*",

@@ -1,4 +1,4 @@
-> **Status:** Accurate as of 2026-12-12. The project has a NestJS scaffold with GraphQL/Apollo,
+> **Status:** Accurate as of 2026-12-17. The project has a NestJS scaffold with GraphQL/Apollo,
 > centralized error mapping, database wiring, Redis wired for realtime fan-out, the Better Auth
 > integration (persistence, guards, context, `me` query), and six domain capabilities: `users/`
 > with profile read (`profile(handle)`) and update (`updateProfile`), `posts/` with create, read,
@@ -11,7 +11,9 @@
 > count; the Socket.IO gateway is wired with handshake authentication, and realtime event
 > dispatch is wired: `notification.created` and `post.likeCountUpdated` are pushed to connected
 > clients after the database transaction commits.
-> **Last updated:** 2026-12-16
+> Production: multi-stage Docker image plus Docker Compose stack (API, Postgres, Redis, one-shot
+> Drizzle migration service).
+> **Last updated:** 2026-12-17
 
 # nivo
 
@@ -38,8 +40,10 @@ the long form. Neither restates the other.
 
 ## Prerequisites
 
-- **Node.js** — the required version is **not pinned**; `package.json` has no `engines` field.
-- **pnpm** — the package manager for this repository.
+- **Node.js** — the required version is pinned in `package.json` (`engines.node`) and in the
+  Dockerfile (`ARG NODE_VERSION`); both must be kept in sync.
+- **pnpm** — the package manager for this repository; pinned in `package.json` (`packageManager`).
+- **Docker** — required to run the production stack; see [`docker-compose.yml`](../docker-compose.yml).
 - **PostgreSQL** — run via Docker Compose; see [`docker-compose.yml`](../docker-compose.yml).
 - **Redis** — run via Docker Compose; see [`docker-compose.yml`](../docker-compose.yml). Used for
   realtime fan-out (ephemeral only, no domain data).
@@ -47,9 +51,14 @@ the long form. Neither restates the other.
 ## Environment
 
 Copy [`.env.example`](../.env.example) to `.env` and set `BETTER_AUTH_SECRET` to a random value.
-`BETTER_AUTH_URL` defaults to `http://localhost:3000`. The e2e suite derives `nivo_test` from
-`DATABASE_URL` unless `TEST_DATABASE_URL` is set, and refuses to run against a database whose
-name does not end in `_test`.
+`BETTER_AUTH_SECRET` is required for the Compose stack (`docker-compose.yml` fails otherwise) and
+is never copied into the image. `BETTER_AUTH_URL` defaults to `http://localhost:3000`. The e2e
+suite derives `nivo_test` from `DATABASE_URL` unless `TEST_DATABASE_URL` is set, and refuses to
+run against a database whose name does not end in `_test`.
+
+When using `docker compose up`, the `api` service derives `DATABASE_URL` and `REDIS_URL` from the
+Compose services themselves (`postgres`, `redis`), so the `localhost` values in `.env` only apply
+when running the app on the host.
 
 ## Getting started
 
@@ -60,6 +69,10 @@ pnpm install          # install dependencies
 pnpm db:migrate       # apply pending database migrations
 pnpm run start:dev    # start in watch mode on http://localhost:3000
 pnpm run test         # run unit tests
+
+docker compose config # validate variable interpolation (requires BETTER_AUTH_SECRET)
+docker compose build  # builds API image and migration service
+docker compose up -d  # run migrations and start the stack in the background.
 ```
 
 Everything described in [scope.md](requirements/scope.md) is a target, not a description of current behaviour.
@@ -80,7 +93,10 @@ Everything described in [scope.md](requirements/scope.md) is a target, not a des
 | `pnpm run test:integration` | Integration tests against the test database. |
 | `pnpm run auth:generate` | Regenerate the Better Auth Drizzle schema. |
 | `pnpm run db:generate`   | Generate a Drizzle migration.              |
-| `pnpm run db:migrate`    | Apply pending migrations.                  |
+| `pnpm run db:migrate`    | Apply pending database migrations.        |
+| `docker compose config`  | Validates the interpolation of variables from the stack. |
+| `docker compose build`   | Build API image and migrations service. |
+| `docker compose up -d`   | Run migrations and start the stack in the background. |
 | `pnpm run db:studio`     | Open Drizzle Studio.                       |
 | `pnpm run typecheck`     | Type check with `tsc --noEmit`.            |
 | `pnpm run lint`          | `oxlint`, type-aware.                      |
