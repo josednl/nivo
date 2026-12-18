@@ -41,6 +41,23 @@ How the codebase is tested, what each layer is for, and what is not worth a test
 | E2E         | `test/`, `*.e2e-spec.ts`                     | `test:e2e`         | Yes — full app      | Critical user flows end to end through public transports.       |
 | Load        | `test/load/`, k6 scripts                     | k6                 | Yes — running stack | Only performance-sensitive paths, on request.                   |
 
+## Load tests (k6)
+
+k6 is an external binary (not an npm dependency) and does not have a `pnpm` script. The scripts
+reside in `test/load/*.graphql.js` and are executed against the running stack (`docker compose up -d`):
+
+```
+BASE_URL=http://localhost:3000 k6 run test/load/feed.graphql.js
+BASE_URL=http://localhost:3000 k6 run test/load/like-post.graphql.js
+```
+
+Each script authenticates a user via the Better Auth HTTP interface
+(`/api/auth/sign-up/email` + session cookie) and executes the operation
+against `/graphql`. The scripts are "fire-and-forget": they create their own
+data in `setup()` and require no cleanup between runs. The thresholds serve
+as initial baselines (error rate < 1%, p95 < 500 ms) and are adjusted based
+on measurements of actual critical paths.
+
 ## File conventions
 
 - **Unit tests are co-located** with the implementation: `create-post.service.spec.ts` sits

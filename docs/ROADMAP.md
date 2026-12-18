@@ -90,6 +90,6 @@ Domain modules and derived capabilities, in dependency order (Feed is a query ow
 - [x] Run complete test suite and verify against project scope documents.
 - [x] Final documentation audit — confirm status lines in [docs/README.md](README.md), [scope.md](requirements/scope.md), [architecture/overview.md](architecture/overview.md) match the shipped state (routine doc sync happens per change, per AGENTS.md).
 - [x] Confirm Redis holds only realtime/ephemeral infrastructure, no domain data.
-- [ ] Optional: k6 load tests on performance-sensitive paths, on request.
+- [x] Optional: k6 load tests on performance-sensitive paths, on request.
 
 **Exit criteria:** Full stack runs via Docker Compose and matches v1 specifications.
